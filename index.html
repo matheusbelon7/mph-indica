@@ -212,6 +212,7 @@
   .badge.pendente{background:rgba(201,168,76,0.16);color:var(--gold);}
   .badge.fechado{background:rgba(92,174,143,0.18);color:var(--green);}
   .badge.nao_fechado{background:rgba(217,123,114,0.18);color:var(--red);}
+  .badge.em_atendimento{background:rgba(58,143,212,0.18);color:var(--blue);}
   .empty{color:var(--text-muted);font-size:13.5px;text-align:center;padding:30px 10px;}
 
   /* ---------- métricas (visão geral) ---------- */
@@ -756,6 +757,7 @@
         <div class="filter-row" id="filtro-status">
           <button class="chip active" data-status="todos">Todos</button>
           <button class="chip" data-status="pendente">Pendentes</button>
+          <button class="chip" data-status="em_atendimento">Em atendimento</button>
           <button class="chip" data-status="fechado">Fechados</button>
           <button class="chip" data-status="nao_fechado">Não fechados</button>
         </div>
@@ -899,7 +901,7 @@ const monthLabel = (key) => {
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
 function escapeHtml(str){ const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
-function statusLabel(s){ return { pendente:'Pendente', fechado:'Fechado', nao_fechado:'Não fechado' }[s] || s; }
+function statusLabel(s){ return { pendente:'Pendente', em_atendimento:'Em atendimento', fechado:'Fechado', nao_fechado:'Não fechado' }[s] || s; }
 
 /* ---------- regra de comissão vigente ---------- */
 let regraAtivaCache = null;
@@ -1420,6 +1422,10 @@ function renderAdminProfessores(){
         </div>
       </div>
       ${foneLink ? `<div class="acts"><a class="btn-sm green" style="text-decoration:none;text-align:center;display:block;" href="https://wa.me/${foneLink}" target="_blank" rel="noopener">Chamar no WhatsApp</a></div>` : ''}
+      <div class="acts">
+        <button class="btn-sm outline" data-editar-professor="${p.id}">Editar</button>
+        <button class="btn-sm red" data-apagar-professor="${p.id}">Apagar</button>
+      </div>
     </div>`;
   }).join('');
 }
@@ -1432,6 +1438,85 @@ $$('#filtro-engajamento .chip').forEach(chip=>{
     renderAdminProfessores();
   });
 });
+
+document.body.addEventListener('click', (e)=>{
+  const editarId = e.target.dataset.editarProfessor;
+  const apagarId = e.target.dataset.apagarProfessor;
+  if(editarId){ abrirModalEditarProfessor(editarId); }
+  if(apagarId){ abrirModalApagarProfessor(apagarId); }
+});
+
+function abrirModalEditarProfessor(profId){
+  const p = cacheProfessoresEngajamento.find(x=>x.id===profId);
+  if(!p) return;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="modal">
+      <h3>Editar professor</h3>
+      <div class="field">
+        <label>Nome</label>
+        <input type="text" id="edit-prof-nome" value="${escapeHtml(p.nome)}">
+      </div>
+      <div class="field">
+        <label>Telefone</label>
+        <input type="tel" id="edit-prof-telefone" value="${escapeHtml(p.telefone)}">
+      </div>
+      <div class="field">
+        <label>Academia</label>
+        <input type="text" id="edit-prof-academia" value="${escapeHtml(p.academia||'')}">
+      </div>
+      <div class="field">
+        <label>Cidade</label>
+        <input type="text" id="edit-prof-cidade" value="${escapeHtml(p.cidade||'')}">
+      </div>
+      <div class="field">
+        <label>Chave Pix</label>
+        <input type="text" id="edit-prof-pix" value="${escapeHtml(p.chave_pix||'')}">
+      </div>
+      <button class="btn-primary" id="modal-salvar-professor">Salvar alterações</button>
+      <button class="btn-ghost" id="modal-cancelar-professor">Cancelar</button>
+    </div>
+  `;
+  document.body.appendChild(backdrop);
+  $('#modal-cancelar-professor').addEventListener('click', ()=>backdrop.remove());
+  $('#modal-salvar-professor').addEventListener('click', async ()=>{
+    const nome = $('#edit-prof-nome').value.trim();
+    const telefone = $('#edit-prof-telefone').value.trim();
+    const academia = $('#edit-prof-academia').value.trim();
+    const cidade = $('#edit-prof-cidade').value.trim();
+    const chave_pix = $('#edit-prof-pix').value.trim();
+    if(!nome || !telefone || !academia || !cidade || !chave_pix){ toast('Preencha todos os campos.'); return; }
+    const { error } = await sb.from('professores').update({ nome, telefone, academia, cidade, chave_pix }).eq('id', profId);
+    if(error){ toast('Erro ao salvar: '+error.message); return; }
+    toast('Professor atualizado!');
+    backdrop.remove();
+    loadAdminProfessores(); loadAdminOverview(); loadAdminLeads(); loadAdminComissoes();
+  });
+}
+
+function abrirModalApagarProfessor(profId){
+  const p = cacheProfessoresEngajamento.find(x=>x.id===profId);
+  if(!p) return;
+  confirmModal(
+    'Apagar este professor?',
+    `${escapeHtml(p.nome)} · ${escapeHtml(p.academia||'—')}. Isso não pode ser desfeito. Se ele já tiver leads ou comissões lançadas, não vai ser possível apagar — nesse caso, fale comigo pra decidir o melhor caminho.`,
+    async ()=>{
+      const { error } = await sb.from('professores').delete().eq('id', profId);
+      if(error){
+        if(error.message.includes('foreign key') || error.code === '23503'){
+          toast('Não deu pra apagar: esse professor já tem leads ou comissões vinculadas.');
+        } else {
+          toast('Erro ao apagar: '+error.message);
+        }
+        return;
+      }
+      toast('Professor apagado.');
+      loadAdminProfessores(); loadAdminOverview();
+    },
+    'Apagar'
+  );
+}
 
 async function loadAdminLeads(){
   const { data, error } = await sb.from('leads')
@@ -1452,12 +1537,14 @@ function renderAdminLeads(){
         <div>
           <div class="nome">${escapeHtml(l.nome)}</div>
           <div class="prof">${escapeHtml(l.telefone)} · indicado por ${escapeHtml(l.professores?.nome || '—')}</div>
+          ${l.atendido_por ? `<div class="prof">Atendido por ${escapeHtml(l.atendido_por)}</div>` : ''}
         </div>
         <span class="badge ${l.status}">${statusLabel(l.status)}</span>
       </div>
       ${l.observacao ? `<div class="obs" style="margin-top:8px;">${escapeHtml(l.observacao)}</div>` : ''}
-      ${l.status==='pendente' ? `
+      ${(l.status==='pendente' || l.status==='em_atendimento') ? `
         <div class="acts">
+          ${l.status==='pendente' ? `<button class="btn-sm outline" data-atender="${l.id}">Iniciar atendimento</button>` : ''}
           <button class="btn-sm green" data-fechar="${l.id}">Marcar fechado</button>
           <button class="btn-sm red" data-naofechar="${l.id}">Não fechou</button>
         </div>` : ''}
@@ -1468,6 +1555,8 @@ function renderAdminLeads(){
 document.body.addEventListener('click', async (e)=>{
   const fecharId = e.target.dataset.fechar;
   const naoFecharId = e.target.dataset.naofechar;
+  const atenderId = e.target.dataset.atender;
+  if(atenderId){ abrirModalAtendimento(atenderId); }
   if(fecharId){ abrirModalFechamento(fecharId); }
   if(naoFecharId){
     confirmModal('Marcar como não fechado?', 'Esse lead deixa de aparecer como pendente.', async ()=>{
@@ -1478,6 +1567,38 @@ document.body.addEventListener('click', async (e)=>{
     }, 'Marcar');
   }
 });
+
+async function abrirModalAtendimento(leadId){
+  const { data: admins } = await sb.from('admins').select('nome').order('nome');
+  const opcoes = (admins||[]).filter(a=>a.nome).map(a=>`<option value="${escapeHtml(a.nome)}">${escapeHtml(a.nome)}</option>`).join('');
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="modal">
+      <h3>Iniciar atendimento</h3>
+      <div class="field">
+        <label>Quem vai atender esse lead?</label>
+        <select id="modal-vendedor">
+          <option value="">Selecione</option>
+          ${opcoes}
+        </select>
+      </div>
+      <button class="btn-primary" id="modal-confirmar-atendimento">Confirmar</button>
+      <button class="btn-ghost" id="modal-cancelar-atendimento">Cancelar</button>
+    </div>
+  `;
+  document.body.appendChild(backdrop);
+  $('#modal-cancelar-atendimento').addEventListener('click', ()=>backdrop.remove());
+  $('#modal-confirmar-atendimento').addEventListener('click', async ()=>{
+    const vendedor = $('#modal-vendedor').value;
+    if(!vendedor){ toast('Selecione quem vai atender.'); return; }
+    const { error } = await sb.from('leads').update({ status:'em_atendimento', atendido_por: vendedor }).eq('id', leadId);
+    if(error){ toast('Erro: '+error.message); return; }
+    toast('Atendimento iniciado!');
+    backdrop.remove();
+    loadAdminLeads(); loadAdminOverview();
+  });
+}
 
 function abrirModalFechamento(leadId){
   const backdrop = document.createElement('div');
