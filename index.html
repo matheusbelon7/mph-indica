@@ -1017,6 +1017,9 @@
    ============================================================ */
 const SUPABASE_URL = 'https://vbnwnuedasehwsirfhgw.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_kQnkQ1nbJwLb-x5UzHvIXw_ZLf1BHwt';
+// Endereço oficial usado nos links e mensagens (mesmo se o app for aberto por outro endereço)
+const SITE_URL = 'https://mph-bjj.vercel.app';
+const SITE_HOST = 'mph-bjj.vercel.app';
 
 if(!SUPABASE_URL || SUPABASE_URL.includes('COLE_') || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes('COLE_')){
   document.body.innerHTML = `
@@ -1240,7 +1243,7 @@ $('#btn-enviar-recovery').addEventListener('click', async ()=>{
   const errEl = $('#recovery-err');
   errEl.classList.add('hidden');
   if(!email){ errEl.textContent = 'Digite seu e-mail.'; errEl.classList.remove('hidden'); return; }
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
   if(error){ errEl.textContent = 'Erro ao enviar: ' + error.message; errEl.classList.remove('hidden'); return; }
   toast('Link enviado! Confira seu e-mail (e a caixa de spam).');
   $('#recovery-email').value = '';
@@ -1603,8 +1606,8 @@ async function loadAdminProfessores(){
 
 function mensagemParaProfessor(p){
   const primeiro = (p.nome||'').trim().split(' ')[0];
-  if(p.status === 'nunca') return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 Vi que você se cadastrou no MPH Indica e ainda não indicou ninguém. Ficou mais fácil: no app tem um link seu pra mandar no grupo da academia, e o aluno preenche o contato sozinho. Na aba Divulgar tem material pronto. Dá uma olhada: ${location.origin}`;
-  if(p.status === 'inativo') return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 Tem campeonato chegando e a galera vai precisar de passagem e hotel. No app tem material novo pra divulgar e o seu link de indicação pronto pra mandar no grupo: ${location.origin}`;
+  if(p.status === 'nunca') return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 Vi que você se cadastrou no MPH Indica e ainda não indicou ninguém. Ficou mais fácil: no app tem um link seu pra mandar no grupo da academia, e o aluno preenche o contato sozinho. Na aba Divulgar tem material pronto. Dá uma olhada: ${SITE_URL}`;
+  if(p.status === 'inativo') return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 Tem campeonato chegando e a galera vai precisar de passagem e hotel. No app tem material novo pra divulgar e o seu link de indicação pronto pra mandar no grupo: ${SITE_URL}`;
   return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 `;
 }
 
@@ -1625,7 +1628,7 @@ function renderAdminProfessores(){
         <div>
           <div class="nome">${escapeHtml(p.nome)}</div>
           <div class="prof">${escapeHtml(p.academia||'—')} &middot; ${escapeHtml(p.cidade||'—')}</div>
-          ${p.codigo_indicacao ? `<div class="prof">Link: ${escapeHtml(location.host)}/<strong>${escapeHtml(p.codigo_indicacao)}</strong></div>` : ''}
+          ${p.codigo_indicacao ? `<div class="prof">Link: ${SITE_HOST}/<strong>${escapeHtml(p.codigo_indicacao)}</strong></div>` : ''}
           <div class="prof">Cadastrado em ${fmtData(p.created_at)} &middot; ${p.ultimoLead ? 'último lead '+fmtData(p.ultimoLead) : 'nunca indicou'}</div>
         </div>
         <div style="text-align:right;">
@@ -1687,7 +1690,7 @@ function abrirModalEditarProfessor(profId){
         <input type="text" id="edit-prof-pix" value="${escapeHtml(p.chave_pix||'')}">
       </div>
       <div class="field">
-        <label>Link de indicação: ${escapeHtml(location.host)}/…</label>
+        <label>Link de indicação: ${SITE_HOST}/…</label>
         <input type="text" id="edit-prof-codigo" value="${escapeHtml(p.codigo_indicacao||'')}" autocapitalize="off" spellcheck="false">
       </div>
       <button class="btn-primary" id="modal-salvar-professor">Salvar alterações</button>
@@ -1982,7 +1985,7 @@ async function confirmarFechamento(leadId, passageiros){
     `${brl(valor)} de comissão para ${lead.professores?.nome || 'o professor'}.`,
     lead.professores?.telefone,
     `Oi, ${primeiroNome}! Boa notícia: a sua indicação ${lead.nome} fechou viagem com a MPH Trips. 🎉\n\n` +
-    `Sua comissão de ${brl(valor)} já está lançada e cai no dia 20 via Pix. Dá pra acompanhar no app: ${location.origin}`
+    `Sua comissão de ${brl(valor)} já está lançada e cai no dia 20 via Pix. Dá pra acompanhar no app: ${SITE_URL}`
   );
 }
 
@@ -2170,7 +2173,7 @@ document.body.addEventListener('click', async (e)=>{
           `${brl(total)} pago para ${nome}.`,
           prof.telefone,
           `Oi, ${(prof.nome || nome || '').split(' ')[0]}! Acabamos de pagar ${brl(total)} de comissão no seu Pix. 💸\n\n` +
-          `${comprovante_caminho ? 'O comprovante está no app, na aba Comissões. ' : ''}Obrigado pelas indicações! Bora pra próxima: ${location.origin}`
+          `${comprovante_caminho ? 'O comprovante está no app, na aba Comissões. ' : ''}Obrigado pelas indicações! Bora pra próxima: ${SITE_URL}`
         );
         return true;
     });
@@ -2346,7 +2349,7 @@ function avisarProfessorModal(titulo, resumo, telefone, mensagem){
    LINK DE INDICAÇÃO
    ============================================================ */
 function meuLink(){
-  return state.professor?.codigo_indicacao ? `${location.origin}/${state.professor.codigo_indicacao}` : '';
+  return state.professor?.codigo_indicacao ? `${SITE_URL}/${state.professor.codigo_indicacao}` : '';
 }
 function textoConvite(){
   return `Fala, pessoal! 🥋✈️ Quem for viajar pra campeonato e quiser ajuda com passagem, hotel e documentação (inclusive autorização de menor), a MPH Trips cuida de tudo. Deixa seu contato aqui que eles te chamam: ${meuLink()}`;
