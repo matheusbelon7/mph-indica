@@ -705,7 +705,7 @@
     <main>
       <div class="tabs">
         <button class="tab-btn active" data-ptab="leads">Indicações</button>
-        <button class="tab-btn" data-ptab="divulgar">Divulgar</button>
+        <button class="tab-btn hidden" data-ptab="divulgar">Divulgar</button>
         <button class="tab-btn" data-ptab="comissoes">Comissões</button>
         <button class="tab-btn" data-ptab="manual">Como Funciona</button>
         <button class="tab-btn" data-ptab="perfil">Meu Perfil</button>
@@ -889,7 +889,7 @@
         <button class="tab-btn" data-atab="comissoes">Comissões</button>
         <button class="tab-btn" data-atab="professores">Professores</button>
         <button class="tab-btn" data-atab="pagamentos">Pagamentos</button>
-        <button class="tab-btn" data-atab="materiais">Materiais</button>
+        <button class="tab-btn hidden" data-atab="materiais">Materiais</button>
         <button class="tab-btn" data-atab="regras">Regras</button>
       </div>
 
@@ -1373,7 +1373,8 @@ document.body.addEventListener('click', async (e)=>{
 /* ============================================================
    PROFESSOR — tabs
    ============================================================ */
-const PROF_TABS = ['leads','divulgar','comissoes','manual','perfil'];
+// 'divulgar' (materiais) fica fora até a equipe voltar a publicar materiais
+const PROF_TABS = ['leads','comissoes','manual','perfil'];
 function showProfTab(tab){
   $$('#view-professor [data-ptab]').forEach(b=>b.classList.toggle('active', b.dataset.ptab===tab));
   PROF_TABS.forEach(t=>$('#ptab-'+t).classList.toggle('hidden', t!==tab));
@@ -1524,7 +1525,7 @@ $('#btn-salvar-perfil').addEventListener('click', async ()=>{
 /* ============================================================
    ADMIN — tabs
    ============================================================ */
-const ADMIN_TABS = ['geral','leads','comissoes','professores','pagamentos','materiais','regras'];
+const ADMIN_TABS = ['geral','leads','comissoes','professores','pagamentos','regras'];
 function showAdminTab(tab){
   $$('#view-admin [data-atab]').forEach(b=>b.classList.toggle('active', b.dataset.atab===tab));
   ADMIN_TABS.forEach(t=>$('#atab-'+t).classList.toggle('hidden', t!==tab));
@@ -1665,8 +1666,8 @@ async function loadAdminProfessores(){
 
 function mensagemParaProfessor(p){
   const primeiro = (p.nome||'').trim().split(' ')[0];
-  if(p.status === 'nunca') return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 Vi que você se cadastrou no MPH Indica e ainda não indicou ninguém. Ficou mais fácil: no app tem um link seu pra mandar no grupo da academia, e o aluno preenche o contato sozinho. Na aba Divulgar tem material pronto. Dá uma olhada: ${SITE_URL}`;
-  if(p.status === 'inativo') return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 Tem campeonato chegando e a galera vai precisar de passagem e hotel. No app tem material novo pra divulgar e o seu link de indicação pronto pra mandar no grupo: ${SITE_URL}`;
+  if(p.status === 'nunca') return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 Vi que você se cadastrou no MPH Indica e ainda não indicou ninguém. Ficou mais fácil: no app tem um link seu pra mandar no grupo da academia, e o aluno preenche o contato sozinho. Dá uma olhada: ${SITE_URL}`;
+  if(p.status === 'inativo') return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 Tem campeonato chegando e a galera vai precisar de passagem e hotel. No app tem o seu link de indicação e uma mensagem pronta pra mandar no grupo: ${SITE_URL}`;
   return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 `;
 }
 
