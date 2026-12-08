@@ -459,7 +459,7 @@ if(codigo){
   sb.rpc('professor_do_link', { p_codigo: codigo }).then(({ data, error })=>{
     if(error) return;
     const p = (data || [])[0];
-    if(!p){ $('#ind-form-card').classList.add('hidden'); $('#ind-invalido-card').classList.remove('hidden'); return; }
+    if(!p){ $('#frase-form')?.remove(); $('#ind-form-card').classList.add('hidden'); $('#ind-invalido-card').classList.remove('hidden'); return; }
     const selo = $('#selo-professor');
     selo.textContent = '🥋 Benefício para alunos do professor ' + p.nome + (p.academia ? ' · ' + p.academia : '');
     selo.classList.remove('hidden');
