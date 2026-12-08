@@ -38,6 +38,22 @@ Segurança do banco (RLS) conferida: sem login não se lê nada além da regra d
 - Fechamento grava a venda e depois muda o status do lead em duas chamadas; se a segunda falhar, fica venda sem lead "fechado".
 - Datas do extrato mostram dia e mês sem o ano.
 
+## Teste completo em 08/12/2026 (publicado, com professor de teste depois apagado)
+
+Funciona: cadastro, indicar lead, abas do professor, perfil, atualizar página e voltar; equipe: todas as 6 abas, iniciar atendimento, fechar (clique duplo travado), não fechou, Pagamentos, CSV e modais de edição. Professor só enxerga os próprios dados.
+
+Dados reais que pedem atenção:
+- 1 lead está Fechado sem nenhuma comissão lançada (ver aba Leads > Fechados).
+- 2 leads em atendimento desde setembro.
+- Os dois professores reais sem indicar há mais de 60 dias.
+
+Problemas pequenos ainda não corrigidos:
+- "Indicar" do professor aceita clique duplo (cria lead repetido).
+- Telefone sem validação (aceitou "abc"); nenhum aviso de lead já indicado.
+- Abas cortadas no celular (equipe: "Visão G…", "Comissõ…"; professor: "Como Funcio…").
+- "Vigente desde 11 de set.." com ponto duplo.
+- Lista de leads da equipe não mostra a data do lead.
+
 ## Testar localmente
 
 `python -m http.server 5173` nesta pasta e abrir http://localhost:5173 (abrir o arquivo direto não carrega o Supabase).
