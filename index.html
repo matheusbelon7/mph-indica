@@ -900,7 +900,9 @@ const monthLabel = (key) => {
   const label = d.toLocaleDateString('pt-BR', { month:'long', year:'numeric' });
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
-function escapeHtml(str){ const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function statusLabel(s){ return { pendente:'Pendente', em_atendimento:'Em atendimento', fechado:'Fechado', nao_fechado:'Não fechado' }[s] || s; }
 
 /* ---------- regra de comissão vigente ---------- */
@@ -964,7 +966,7 @@ function confirmModal(title, message, onConfirm, confirmLabel){
     </div>`;
   document.body.appendChild(backdrop);
   $('#modal-confirm-no').addEventListener('click', ()=>backdrop.remove());
-  $('#modal-confirm-yes').addEventListener('click', ()=>{ backdrop.remove(); onConfirm(); });
+  $('#modal-confirm-yes').addEventListener('click', (ev)=>{ ev.target.disabled = true; backdrop.remove(); onConfirm(); });
 }
 
 function populateMonthFilter(selectEl, dates, keepValue){
@@ -1619,6 +1621,9 @@ function abrirModalFechamento(leadId){
   $('#modal-confirmar').addEventListener('click', async ()=>{
     const pax = parseInt($('#modal-pax').value, 10);
     if(!pax || pax < 1){ toast('Informe a quantidade de passageiros.'); return; }
+    const btn = $('#modal-confirmar');
+    if(btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'Lançando…';
     await confirmarFechamento(leadId, pax);
     backdrop.remove();
   });
@@ -1806,7 +1811,7 @@ document.body.addEventListener('click', async (e)=>{
     const [nome, total] = (e.target.dataset.pagarinfo || '').split('|');
     confirmModal(
       'Confirmar pagamento',
-      `Marcar ${brl(total)} como pago para ${nome}? Essa ação não pode ser desfeita pelo app.`,
+      `Marcar ${brl(total)} como pago para ${escapeHtml(nome)}? Essa ação não pode ser desfeita pelo app.`,
       async ()=>{
         const idList = ids.split(',');
         const { error } = await sb.from('vendas')
@@ -1837,10 +1842,11 @@ $('#btn-exportar-csv').addEventListener('click', async ()=>{
 
   let csv = 'Professor;Chave Pix;Valor\n';
   Object.values(grupos).forEach(g=>{
-    csv += `${g.nome};${g.pix};${g.total.toFixed(2).replace('.',',')}\n`;
+    const q = (v)=>'"'+String(v).replace(/"/g,'""')+'"';
+    csv += `${q(g.nome)};${q(g.pix)};${g.total.toFixed(2).replace('.',',')}\n`;
   });
 
-  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  const blob = new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   const hoje = new Date().toISOString().slice(0,10);
@@ -1867,8 +1873,8 @@ async function loadAdminRegras(){
 
   const now = new Date();
   let vigente = data.find(r => new Date(r.vigencia_inicio) <= now);
-  if(!vigente) vigente = data[data.length-1];
-  regraAtivaCache = vigente;
+  if(!vigente){ vigente = data[data.length-1]; regraAtivaCache = null; }
+  else regraAtivaCache = vigente;
 
   cardEl.innerHTML = `
     <div class="hook-icon">&#128176;</div>
