@@ -1,4 +1,12 @@
 {
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [{ "type": "host", "value": "mph-indica.vercel.app" }],
+      "destination": "https://mph-bjj.vercel.app/$1",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/:codigo([a-zA-Z0-9]{3,30})", "destination": "/index.html" }
   ],
