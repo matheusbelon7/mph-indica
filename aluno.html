@@ -333,6 +333,7 @@
       </div>
     </section>
     <section class="landing-section" style="padding-top:0;padding-bottom:14px;">
+      <div id="selo-professor" class="hidden" style="background:var(--gold);color:var(--navy);border-radius:12px 12px 0 0;padding:9px 16px;font-size:12.5px;font-weight:700;letter-spacing:0.2px;text-align:center;line-height:1.4;"></div>
       <div class="card" id="beneficio-seguro" style="border-color:var(--gold);display:flex;gap:14px;align-items:flex-start;">
         <div style="font-size:28px;line-height:1;">&#128737;&#65039;</div>
         <div>
@@ -441,6 +442,19 @@ document.querySelectorAll('img.logo-img').forEach(img=>{ img.src = 'data:image/p
 // endereço: mphbjj.vercel.app/apelido → formulário; sem apelido → contato direto
 const m = location.pathname.match(/^\/([a-z0-9]{3,30})\/?$/i);
 const codigo = m ? m[1].toLowerCase() : '';
+if(codigo){
+  // selo: o benefício vem do professor dono do link
+  sb.rpc('professor_do_link', { p_codigo: codigo }).then(({ data, error })=>{
+    if(error) return;
+    const p = (data || [])[0];
+    if(!p){ $('#ind-form-card').classList.add('hidden'); $('#ind-invalido-card').classList.remove('hidden'); return; }
+    const selo = $('#selo-professor');
+    selo.textContent = '🥋 Benefício para alunos do professor ' + p.nome + (p.academia ? ' · ' + p.academia : '');
+    selo.classList.remove('hidden');
+    const card = $('#beneficio-seguro');
+    card.style.borderTopLeftRadius = '0'; card.style.borderTopRightRadius = '0';
+  });
+}
 if(!codigo){ $('#frase-form').remove(); $('#ind-form-card').classList.add('hidden'); $('#ind-geral-card').classList.remove('hidden'); }
 
 $('#btn-ind-enviar').addEventListener('click', async ()=>{
