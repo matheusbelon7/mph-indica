@@ -84,6 +84,10 @@
   
   .landing-hero{padding:50px 8px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;}
   .landing-hero .logo-img{margin-bottom:14px;}
+  .hero-lista{list-style:none;margin-top:14px;max-width:360px;text-align:left;display:flex;flex-direction:column;gap:9px;}
+  .hero-lista li{position:relative;padding-left:24px;font-size:13.5px;line-height:1.5;color:var(--text-muted);}
+  .hero-lista li b{color:var(--text);font-weight:600;}
+  .hero-lista li::before{content:"✓";position:absolute;left:0;top:0;color:var(--gold);font-weight:700;}
   .landing-hero h1{font-family:var(--font-display);font-size:26px;font-weight:600;line-height:1.3;}
   .landing-hero p{color:var(--text-muted);font-size:13.5px;margin-top:10px;line-height:1.55;max-width:360px;}
   .landing-hero .eyebrow{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;
@@ -329,7 +333,14 @@
         <img class="logo-img lg" alt="MPH Trips">
         <div class="eyebrow">MPH Trips &middot; Viagens para competição</div>
         <h1>Vai viajar pra competir?<br>A gente cuida de tudo.</h1>
-        <p>Passagem, hospedagem perto do ginásio e documentação &mdash; inclusive autorização de viagem para menores.<span id="frase-form"> Deixe seu contato e a equipe da MPH Trips te chama no WhatsApp.</span></p>
+        <p style="color:var(--text);font-size:14.5px;">Do primeiro orçamento até a volta pra casa: a MPH Trips cuida de cada etapa da sua viagem de competição.</p>
+        <ul class="hero-lista">
+          <li><b>Melhor preço:</b> comparamos voos e hotéis em várias fontes e parcelamos o pagamento.</li>
+          <li><b>Hotel perto do ginásio</b> e toda a documentação, inclusive a autorização de viagem para menores.</li>
+          <li><b>Check-in, cartão de embarque e voucher</b> direto no seu WhatsApp.</li>
+          <li><b>Suporte 24h</b> durante a viagem e depois da volta.</li>
+        </ul>
+        <p id="frase-form">Deixe seu contato e a equipe da MPH Trips te chama no WhatsApp.</p>
       </div>
     </section>
     <section class="landing-section" style="padding-top:0;padding-bottom:14px;">
