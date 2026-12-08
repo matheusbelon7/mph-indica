@@ -368,7 +368,7 @@
           <label>Para qual campeonato ou viagem? (opcional)</label>
           <textarea id="ind-obs" placeholder="Ex: Brasileiro em São Paulo, eu e meu filho"></textarea>
         </div>
-        <button class="btn-primary" id="btn-ind-enviar">Solicitar contato</button>
+        <button class="btn-primary" id="btn-ind-enviar">Quero minha cotação</button>
         <div id="ind-err" class="err hidden"></div>
         <p style="font-size:11.5px;color:var(--text-muted);margin-top:12px;text-align:center;line-height:1.5;">
           Seus dados são usados só para a MPH Trips falar com você.
@@ -454,6 +454,7 @@ document.querySelectorAll('img.logo-img').forEach(img=>{ img.src = 'data:image/p
 const m = location.pathname.match(/^\/([a-z0-9]{3,30})\/?$/i);
 const codigo = m ? m[1].toLowerCase() : '';
 if(codigo){
+  sb.rpc('registrar_visita', { p_codigo: codigo }).then(()=>{});
   // selo: o benefício vem do professor dono do link
   sb.rpc('professor_do_link', { p_codigo: codigo }).then(({ data, error })=>{
     if(error) return;
@@ -482,7 +483,7 @@ $('#btn-ind-enviar').addEventListener('click', async ()=>{
   if(btn.disabled) return;
   btn.disabled = true; btn.textContent = 'Enviando…';
   const { error } = await sb.rpc('lead_por_link', { p_codigo: codigo, p_nome: nome, p_telefone: telefone, p_obs: obs || null });
-  btn.disabled = false; btn.textContent = 'Solicitar contato';
+  btn.disabled = false; btn.textContent = 'Quero minha cotação';
   if(error){
     const msg = error.message || '';
     if(msg.includes('link_invalido')){ $('#ind-form-card').classList.add('hidden'); $('#ind-invalido-card').classList.remove('hidden'); return; }

@@ -4,7 +4,8 @@
 create or replace function public.professor_do_link(p_codigo text)
 returns table(nome text, academia text)
 language sql stable security definer set search_path = public as $$
-  select initcap(split_part(btrim(p.nome), ' ', 1)) as nome,
+  -- tira "Prof.", "Professor(a)", "Mestre", "Sensei" do começo do nome
+  select initcap(split_part(regexp_replace(btrim(p.nome), '^(prof(essor|essora|a)?\.?|mestre|sensei)\s+', '', 'i'), ' ', 1)) as nome,
          nullif(btrim(coalesce(p.academia, '')), '') as academia
     from professores p
    where p.codigo_indicacao = lower(btrim(coalesce(p_codigo, '')))

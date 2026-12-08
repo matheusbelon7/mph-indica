@@ -136,6 +136,13 @@
   .testimonial-card .author .name{font-size:12.5px;font-weight:600;}
   .testimonial-card .author .role{font-size:11px;color:var(--text-muted);}
   .landing-cta{margin-top:10px;}
+  .hook-exemplo{font-size:13px !important;color:var(--text) !important;margin:12px 0 0 !important;font-weight:600;}
+  .faq details{background:var(--navy-card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;}
+  .faq summary{cursor:pointer;font-size:14px;font-weight:600;list-style:none;position:relative;padding-right:20px;}
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary::after{content:"+";position:absolute;right:0;top:-1px;color:var(--gold);font-size:18px;}
+  .faq details[open] summary::after{content:"\2212";}
+  .faq details p{font-size:13px;color:var(--text-muted);line-height:1.55;margin-top:8px;}
   .back-link{display:inline-block;font-size:12.5px;color:var(--text-muted);margin-bottom:18px;}
   .back-link:active{color:var(--gold);}
 
@@ -329,15 +336,65 @@
     <section class="landing-section hero-section">
       <div class="landing-hero">
         <img class="logo-img lg" alt="MPH Trips">
-        <div class="eyebrow">MPH Trips &middot; Viagens para competição</div>
-        <h1>Seus alunos viajando<br>com quem entende do assunto.</h1>
-        <p>Conheça a MPH Trips e veja como funciona o MPH Indica.</p>
-        <div class="belt-badge">&#129355; Agência faixa preta em viagens de jiu-jitsu</div>
+        <div class="eyebrow">MPH Indica &middot; Programa para professores</div>
+        <h1>Ganhe por cada aluno<br>que viajar com a MPH.</h1>
+        <p style="color:var(--text);font-size:14.5px;">Você só manda um link no grupo da academia. A gente atende, organiza a viagem e a sua comissão cai todo dia 20 no Pix.</p>
+      </div>
+      <div class="commission-hook">
+        <div class="figures" id="hook-figures">
+          <div class="figure">
+            <span class="val" id="hook-valor-primeira">R$100</span>
+            <span class="lbl">por passageiro &middot; 1&ordf; viagem</span>
+          </div>
+          <div class="figure hidden" id="hook-figure-recorrente">
+            <span class="val" id="hook-valor-recorrente">R$0</span>
+            <span class="lbl">viagens seguintes &middot; por passageiro</span>
+          </div>
+        </div>
+        <p class="hook-exemplo" id="hook-exemplo">Equipe de 8 no Brasileiro = R$ 800 no seu Pix</p>
+      </div>
+      <div class="landing-cta">
+        <button class="btn-primary" id="btn-ir-cadastro">Quero participar</button>
+        <button class="btn-ghost" id="btn-ir-login">Já tenho conta, entrar</button>
       </div>
     </section>
 
     <section class="landing-section alt-section">
-      <h2 class="section-title centered reveal">Por que viajar com a MPH Trips</h2>
+      <h2 class="section-title centered reveal">Como funciona</h2>
+      <div class="card" style="margin-top:14px;">
+        <div class="manual-step"><div class="num">1</div><div class="txt"><h4>Mande o seu link</h4>
+          <p>No app tem um link com o seu nome e uma mensagem pronta. Mande no grupo da academia ou direto para o aluno.</p></div></div>
+        <div class="manual-step"><div class="num">2</div><div class="txt"><h4>A MPH atende</h4>
+          <p>O aluno deixa o contato e a nossa equipe chama no WhatsApp: cotação, documentação, tudo. Você não precisa vender nada.</p></div></div>
+        <div class="manual-step"><div class="num">3</div><div class="txt"><h4>Você recebe</h4>
+          <p>Fechou a viagem, a comissão aparece no app na hora. Todo dia 20 o pagamento cai na sua chave Pix.</p></div></div>
+      </div>
+    </section>
+
+    <section class="landing-section">
+      <h2 class="section-title centered reveal">Seus alunos também ganham</h2>
+      <div class="card" style="margin-top:14px;border-color:var(--gold);">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="font-size:26px;line-height:1;">&#128737;&#65039;</div>
+          <div>
+            <h4 style="font-size:15px;font-weight:600;margin-bottom:4px;color:var(--gold-bright);">Seguro viagem por nossa conta</h4>
+            <p style="font-size:13px;color:var(--text-muted);line-height:1.55;">Quem chega pelo seu link e compra aéreo + hospedagem, em viagens de até 10 dias, ganha o seguro viagem de todos do pacote. Vale para uma viagem nacional e uma internacional por atleta.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="font-size:26px;line-height:1;">&#129309;</div>
+          <div>
+            <h4 style="font-size:15px;font-weight:600;margin-bottom:4px;">O aluno vê um benefício que veio de você</h4>
+            <p style="font-size:13px;color:var(--text-muted);line-height:1.55;">A página que ele abre mostra o seu nome, a sua academia e o seguro. Não fala de comissão.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section alt-section">
+      <h2 class="section-title centered reveal">Seus alunos em boas mãos</h2>
       <p class="landing-intro">Você cuida do treino, da luta e da medalha. A gente cuida de tudo entre o aeroporto e o tatame.</p>
             <div class="diff-list">
               <div class="diff-row">
@@ -380,28 +437,6 @@
               Você pode pesquisar sozinho em dezenas de sites. Ou contar com quem faz isso todo dia, compara as opções
               e cuida de cada etapa até o embarque. <strong>A MPH Trips está com você antes, durante e depois da viagem.</strong>
             </div>
-    </section>
-
-    <section class="landing-section">
-      <div class="commission-hook reveal">
-        <div class="hook-icon">&#128176;</div>
-        <h3>Indique e ganhe</h3>
-        <p>Cada aluno que você indicar e fechar viagem com a gente vira comissão pra você — paga todo dia 20, direto na sua chave Pix.</p>
-        <div class="figures" id="hook-figures">
-          <div class="figure">
-            <span class="val" id="hook-valor-primeira">R$100</span>
-            <span class="lbl">1&ordf; viagem &middot; por passageiro</span>
-          </div>
-          <div class="figure hidden" id="hook-figure-recorrente">
-            <span class="val" id="hook-valor-recorrente">R$0</span>
-            <span class="lbl">viagens seguintes &middot; por passageiro</span>
-          </div>
-        </div>
-      </div>
-      <div class="landing-cta reveal">
-        <button class="btn-primary" id="btn-ir-cadastro">Sou professor, quero participar</button>
-        <button class="btn-ghost" id="btn-ir-login">Já tenho conta, entrar</button>
-      </div>
     </section>
 
     <section class="landing-section alt-section">
@@ -448,6 +483,20 @@
                 </div>
               </div>
             </div>
+    </section>
+
+    <section class="landing-section">
+      <h2 class="section-title centered reveal">Perguntas frequentes</h2>
+      <div class="faq" style="margin-top:14px;">
+        <details><summary>Quanto custa participar?</summary><p>Nada. O cadastro é grátis e você não tem nenhuma meta.</p></details>
+        <details><summary>Preciso vender ou atender o aluno?</summary><p>Não. Você só divulga o link. Toda a conversa, a cotação e a documentação ficam com a equipe da MPH.</p></details>
+        <details><summary>Quando eu recebo?</summary><p>Todo dia 20, via Pix, na chave que você cadastrar. As comissões aparecem no app assim que a viagem fecha.</p></details>
+        <details><summary>Como sei se o aluno fechou?</summary><p>No app, cada indicação mostra o status: pendente, em atendimento, fechado ou não fechado.</p></details>
+        <details><summary>E se o aluno fechar só meses depois?</summary><p>A indicação fica registrada no seu nome. Quando a viagem fechar, a comissão é lançada para você.</p></details>
+      </div>
+      <div class="landing-cta" style="margin-top:20px;">
+        <button class="btn-primary" data-ir="cadastro">Quero participar</button>
+      </div>
     </section>
 
     <section class="landing-section cta-section">
@@ -1122,6 +1171,7 @@ async function preencherFigurasComissao(){
     hookP.textContent = 'R$' + primeira;
     $('#hook-figure-recorrente').classList.toggle('hidden', recorrente <= 0);
     if(recorrente > 0) $('#hook-valor-recorrente').textContent = 'R$' + recorrente;
+    const ex = $('#hook-exemplo'); if(ex) ex.textContent = `Equipe de 8 no Brasileiro = R$ ${(primeira*8).toLocaleString('pt-BR')} no seu Pix`;
   }
 
   const manualP = $('#manual-valor-primeira');
@@ -1191,6 +1241,7 @@ $('#toggle-link').addEventListener('click', (e)=>{
 /* ---------- navegação landing <-> auth ---------- */
 $('#btn-ir-cadastro').addEventListener('click', ()=>irPara('cadastro'));
 $('#btn-ir-login').addEventListener('click', ()=>irPara('entrar'));
+document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click', ()=>irPara(b.dataset.ir)));
 $('#back-to-landing').addEventListener('click', (e)=>{
   e.preventDefault();
   irPara('');
@@ -1587,7 +1638,14 @@ async function loadAdminProfessores(){
   const totalByProf = {};
   (vendas||[]).forEach(v=>{ totalByProf[v.professor_id] = (totalByProf[v.professor_id]||0) + Number(v.valor_comissao); });
 
-  const { data: leadsData } = await sb.from('leads').select('professor_id, created_at');
+  const { data: leadsData } = await sb.from('leads').select('professor_id, created_at, origem');
+  // link: aberturas e contatos nos últimos 30 dias
+  const desde30 = new Date(Date.now() - 30*864e5).toISOString().slice(0,10);
+  const { data: visitas } = await sb.from('link_visitas').select('codigo, visitas').gte('dia', desde30);
+  const visitasPorCodigo = {};
+  (visitas||[]).forEach(v=>{ visitasPorCodigo[v.codigo] = (visitasPorCodigo[v.codigo]||0) + v.visitas; });
+  const contatosLink30 = {};
+  (leadsData||[]).forEach(l=>{ if(l.origem==='link' && l.created_at.slice(0,10) >= desde30) contatosLink30[l.professor_id] = (contatosLink30[l.professor_id]||0) + 1; });
   const lastLeadByProf = {};
   const leadCountByProf = {};
   (leadsData||[]).forEach(l=>{
@@ -1603,7 +1661,8 @@ async function loadAdminProfessores(){
     let status = 'ativo';
     if(totalLeads === 0) status = 'nunca';
     else if(dias > 30) status = 'inativo';
-    return { ...p, ultimoLead, totalLeads, dias, status, totalComissao: totalByProf[p.id] || 0 };
+    return { ...p, ultimoLead, totalLeads, dias, status, totalComissao: totalByProf[p.id] || 0,
+      visitas30: visitasPorCodigo[p.codigo_indicacao] || 0, contatosLink30: contatosLink30[p.id] || 0 };
   });
 
   renderAdminProfessores();
@@ -1638,6 +1697,7 @@ function renderAdminProfessores(){
           <div class="nome">${escapeHtml(p.nome)}</div>
           <div class="prof">${escapeHtml(p.academia||'—')} &middot; ${escapeHtml(p.cidade||'—')}</div>
           ${p.codigo_indicacao ? `<div class="prof">Link: ${ALUNO_HOST}/<strong>${escapeHtml(p.codigo_indicacao)}</strong></div>` : ''}
+          ${p.codigo_indicacao ? `<div class="prof">Últimos 30 dias: ${p.visitas30} ${p.visitas30===1?'abertura':'aberturas'} do link · ${p.contatosLink30} ${p.contatosLink30===1?'contato':'contatos'}</div>` : ''}
           <div class="prof">Cadastrado em ${fmtData(p.created_at)} &middot; ${p.ultimoLead ? 'último lead '+fmtData(p.ultimoLead) : 'nunca indicou'}</div>
         </div>
         <div style="text-align:right;">
@@ -2361,7 +2421,13 @@ function meuLink(){
   return state.professor?.codigo_indicacao ? `${ALUNO_URL}/${state.professor.codigo_indicacao}` : '';
 }
 function textoConvite(){
-  return `Fala, pessoal! 🥋✈️ Quem for viajar pra campeonato e quiser ajuda com passagem, hotel e documentação (inclusive autorização de menor), a MPH Trips cuida de tudo. Deixa seu contato aqui que eles te chamam: ${meuLink()}`;
+  return `Fala, pessoal! 🥋✈️ Fechei uma parceria com a MPH Trips pra quem for viajar pra campeonato: eles cuidam de passagem, hotel perto do ginásio e documentação (inclusive autorização de menor).
+
+` +
+    `🛡️ Benefício pros nossos alunos: comprando aéreo + hospedagem, em viagens de até 10 dias, o seguro viagem sai por conta deles.
+
+` +
+    `Deixa seu contato aqui que a equipe te chama no WhatsApp: ${meuLink()}`;
 }
 function mostrarMeuLink(){
   const link = meuLink();
