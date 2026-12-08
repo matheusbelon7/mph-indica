@@ -991,21 +991,15 @@ function setCadastroMode(on){
 }
 $('#toggle-link').addEventListener('click', (e)=>{
   e.preventDefault();
-  setCadastroMode(!state.isCadastro);
+  irPara(state.isCadastro ? 'entrar' : 'cadastro', true);
 });
 
 /* ---------- navegação landing <-> auth ---------- */
-$('#btn-ir-cadastro').addEventListener('click', ()=>{
-  showView('view-auth');
-  setCadastroMode(true);
-});
-$('#btn-ir-login').addEventListener('click', ()=>{
-  showView('view-auth');
-  setCadastroMode(false);
-});
+$('#btn-ir-cadastro').addEventListener('click', ()=>irPara('cadastro'));
+$('#btn-ir-login').addEventListener('click', ()=>irPara('entrar'));
 $('#back-to-landing').addEventListener('click', (e)=>{
   e.preventDefault();
-  showView('view-landing');
+  irPara('');
 });
 
 function showAuthErr(msg){
@@ -1056,13 +1050,9 @@ $('#btn-cadastrar').addEventListener('click', async ()=>{
 /* ---------- recuperação de senha ---------- */
 $('#link-esqueci-senha').addEventListener('click', (e)=>{
   e.preventDefault();
-  $('#login-card').classList.add('hidden');
-  $('#recovery-card').classList.remove('hidden');
+  irPara('esqueci');
 });
-$('#btn-cancelar-recovery').addEventListener('click', ()=>{
-  $('#recovery-card').classList.add('hidden');
-  $('#login-card').classList.remove('hidden');
-});
+$('#btn-cancelar-recovery').addEventListener('click', ()=>irPara('entrar'));
 $('#btn-enviar-recovery').addEventListener('click', async ()=>{
   const email = $('#recovery-email').value.trim();
   const errEl = $('#recovery-err');
@@ -1109,12 +1099,12 @@ async function resolveSession(){
     return;
   }
   const { data:{ session } } = await sb.auth.getSession();
-  if(!session){ showView('view-landing'); return; }
+  if(!session){ state.role = null; aplicarRota(); return; }
 
   const { data: admin } = await sb.from('admins').select('*').eq('auth_id', session.user.id).maybeSingle();
   if(admin){
     state.role = 'admin';
-    showView('view-admin');
+    aplicarRota();
     loadAdminOverview(); loadAdminLeads(); loadAdminComissoes(); loadAdminProfessores(); loadPagamentos(); loadAdminRegras();
     return;
   }
@@ -1125,7 +1115,7 @@ async function resolveSession(){
     state.professor = prof;
     $('#prof-nome-header').textContent = prof.nome;
     preencherPerfil(prof);
-    showView('view-professor');
+    aplicarRota();
     loadMeusLeads(); loadMinhasComissoes();
     return;
   }
@@ -1145,15 +1135,13 @@ document.body.addEventListener('click', async (e)=>{
 /* ============================================================
    PROFESSOR — tabs
    ============================================================ */
+const PROF_TABS = ['leads','manual','comissoes','perfil'];
+function showProfTab(tab){
+  $$('#view-professor [data-ptab]').forEach(b=>b.classList.toggle('active', b.dataset.ptab===tab));
+  PROF_TABS.forEach(t=>$('#ptab-'+t).classList.toggle('hidden', t!==tab));
+}
 $$('#view-professor [data-ptab]').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    $$('#view-professor [data-ptab]').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    const tab = btn.dataset.ptab;
-    ['leads','manual','comissoes','perfil'].forEach(t=>{
-      $('#ptab-'+t).classList.toggle('hidden', t!==tab);
-    });
-  });
+  btn.addEventListener('click', ()=>irPara(btn.dataset.ptab));
 });
 
 $('#btn-add-lead').addEventListener('click', async ()=>{
@@ -1290,15 +1278,13 @@ $('#btn-salvar-perfil').addEventListener('click', async ()=>{
 /* ============================================================
    ADMIN — tabs
    ============================================================ */
+const ADMIN_TABS = ['geral','leads','comissoes','professores','pagamentos','regras'];
+function showAdminTab(tab){
+  $$('#view-admin [data-atab]').forEach(b=>b.classList.toggle('active', b.dataset.atab===tab));
+  ADMIN_TABS.forEach(t=>$('#atab-'+t).classList.toggle('hidden', t!==tab));
+}
 $$('#view-admin [data-atab]').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    $$('#view-admin [data-atab]').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    const tab = btn.dataset.atab;
-    ['geral','leads','comissoes','professores','pagamentos','regras'].forEach(t=>{
-      $('#atab-'+t).classList.toggle('hidden', t!==tab);
-    });
-  });
+  btn.addEventListener('click', ()=>irPara(btn.dataset.atab));
 });
 
 $$('#filtro-status .chip').forEach(chip=>{
@@ -1918,6 +1904,57 @@ $('#btn-salvar-regra').addEventListener('click', async ()=>{
   loadAdminRegras();
   preencherFigurasComissao();
 });
+
+/* ============================================================
+   NAVEGAÇÃO — cada tela e aba tem seu endereço (#/entrar,
+   #/leads, #/comissoes...). Assim o botão voltar do celular
+   volta para a aba anterior em vez de recomeçar o app.
+   ============================================================ */
+function rotaAtual(){
+  const h = location.hash || '';
+  if(!h.startsWith('#/')) return '';   // vazio, '#' ou retorno do Supabase (#access_token=...)
+  return h.slice(2).split(/[?&#]/)[0];
+}
+
+function irPara(rota, substituir){
+  const alvo = '#/' + rota;
+  if(location.hash === alvo){ aplicarRota(); return; }
+  if(substituir){ history.replaceState(null, '', alvo); aplicarRota(); }
+  else location.hash = alvo;   // gera hashchange, que chama aplicarRota
+}
+
+function trocarRotaSemHistorico(rota){
+  history.replaceState(null, '', '#/' + rota);
+}
+
+let rotaExibida = null;
+function aplicarRota(){
+  if(isPasswordRecoveryUrl()) return;
+  $$('.modal-backdrop').forEach(m=>m.remove());   // voltar com um modal aberto fecha o modal
+  let rota = rotaAtual();
+
+  if(state.role === 'professor'){
+    if(!PROF_TABS.includes(rota)){ rota = 'leads'; trocarRotaSemHistorico(rota); }
+    showView('view-professor');
+    showProfTab(rota);
+  } else if(state.role === 'admin'){
+    if(!ADMIN_TABS.includes(rota)){ rota = 'geral'; trocarRotaSemHistorico(rota); }
+    showView('view-admin');
+    showAdminTab(rota);
+  } else if(rota === 'entrar' || rota === 'cadastro' || rota === 'esqueci'){
+    showView('view-auth');
+    setCadastroMode(rota === 'cadastro');
+    $('#login-card').classList.toggle('hidden', rota === 'esqueci');
+    $('#recovery-card').classList.toggle('hidden', rota !== 'esqueci');
+  } else {
+    if(rota !== ''){ rota = ''; trocarRotaSemHistorico(rota); }
+    showView('view-landing');
+  }
+
+  if(rota !== rotaExibida) window.scrollTo(0, 0);
+  rotaExibida = rota;
+}
+window.addEventListener('hashchange', aplicarRota);
 
 /* ============================================================
    BOOT
