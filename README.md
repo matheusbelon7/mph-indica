@@ -19,7 +19,7 @@ Quem é admin é decidido pela tabela `admins` (linha com o `auth_id` do usuári
 
 O projeto do Supabase estava **pausado por inatividade** (plano gratuito) e o login dava "Failed to fetch". Foi reativado em 08/12/2026, com os dados intactos. Pode pausar de novo se o app ficar cerca de uma semana sem uso; nesse caso, reativar em Supabase > projeto MPH Indica > Resume project.
 
-Contas: 2 da equipe (tabela `admins`) e 3 de professores, uma delas de teste (matheus_belon@hotmail.com).
+Contas: 2 da equipe (tabela `admins`) e 3 de professores, uma delas de teste.
 
 Segurança do banco (RLS) conferida: sem login não se lê nada além da regra de comissão; professor só vê e edita os próprios dados e leads; só a equipe mexe em vendas, regras e admins. Cadastro não exige confirmação de e-mail.
 
