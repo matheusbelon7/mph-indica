@@ -3,7 +3,7 @@
 App de indicações da MPH Trips. Professores de jiu-jitsu indicam alunos, a equipe atende e a comissão é lançada e paga via Pix todo dia 20.
 
 - Publicado em: https://mph-indica.vercel.app
-- Código: um arquivo só, `index.html` (HTML + CSS + JS, logo embutida em base64)
+- Código: `app.html` (app de professores e equipe, em mph-bjj.vercel.app) e `aluno.html` (página que o aluno vê, em mphbjj.vercel.app, sem nada do programa). Logo embutida em base64.
 - Banco e login: Supabase (`vbnwnuedasehwsirfhgw.supabase.co`), via `@supabase/supabase-js@2` do jsDelivr
 - Tabelas usadas: `professores`, `leads`, `vendas`, `admins`, `regras_comissao`
 

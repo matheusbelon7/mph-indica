@@ -5,10 +5,24 @@
       "has": [{ "type": "host", "value": "mph-indica.vercel.app" }],
       "destination": "https://mph-bjj.vercel.app/$1",
       "permanent": false
+    },
+    {
+      "source": "/:codigo([a-zA-Z0-9]{3,30})",
+      "has": [{ "type": "host", "value": "mph-bjj.vercel.app" }],
+      "destination": "https://mphbjj.vercel.app/:codigo",
+      "permanent": false
+    },
+    {
+      "source": "/(app\\.html|api/.*)",
+      "has": [{ "type": "host", "value": "mphbjj.vercel.app" }],
+      "destination": "/",
+      "permanent": false
     }
   ],
   "rewrites": [
-    { "source": "/:codigo([a-zA-Z0-9]{3,30})", "destination": "/index.html" }
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "mphbjj.vercel.app" }], "destination": "/aluno.html" },
+    { "source": "/", "destination": "/app.html" },
+    { "source": "/:codigo([a-zA-Z0-9]{3,30})", "destination": "/app.html" }
   ],
   "crons": [
     { "path": "/api/manter-ativo", "schedule": "0 12 * * *" }
