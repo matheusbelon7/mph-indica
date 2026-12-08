@@ -136,7 +136,8 @@
   .testimonial-card .author .name{font-size:12.5px;font-weight:600;}
   .testimonial-card .author .role{font-size:11px;color:var(--text-muted);}
   .landing-cta{margin-top:10px;}
-  .hook-exemplo{font-size:13px !important;color:var(--text) !important;margin:12px 0 0 !important;font-weight:600;}
+  .comm-leve{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:14px;font-size:13px;color:var(--text-muted);text-align:center;}
+  .comm-leve b{color:var(--gold-bright);font-weight:600;}
   .faq details{background:var(--navy-card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;}
   .faq summary{cursor:pointer;font-size:14px;font-weight:600;list-style:none;position:relative;padding-right:20px;}
   .faq summary::-webkit-details-marker{display:none;}
@@ -336,25 +337,12 @@
     <section class="landing-section hero-section">
       <div class="landing-hero">
         <img class="logo-img lg" alt="MPH Trips">
-        <div class="eyebrow">MPH Indica &middot; Programa para professores</div>
-        <h1>Ganhe por cada aluno<br>que viajar com a MPH.</h1>
-        <p style="color:var(--text);font-size:14.5px;">Você só manda um link no grupo da academia. A gente atende, organiza a viagem e a sua comissão cai todo dia 20 no Pix.</p>
-      </div>
-      <div class="commission-hook">
-        <div class="figures" id="hook-figures">
-          <div class="figure">
-            <span class="val" id="hook-valor-primeira">R$100</span>
-            <span class="lbl">por passageiro &middot; 1&ordf; viagem</span>
-          </div>
-          <div class="figure hidden" id="hook-figure-recorrente">
-            <span class="val" id="hook-valor-recorrente">R$0</span>
-            <span class="lbl">viagens seguintes &middot; por passageiro</span>
-          </div>
-        </div>
-        <p class="hook-exemplo" id="hook-exemplo">Equipe de 8 no Brasileiro = R$ 800 no seu Pix</p>
+        <div class="eyebrow">MPH Trips &middot; Parceria com professores</div>
+        <h1>Seus alunos viajando bem.<br>E você ganha junto.</h1>
+        <p style="color:var(--text);font-size:14.5px;">Indique a MPH Trips para quem vai competir. A gente cuida da viagem do começo ao fim, seus alunos ganham seguro viagem e você recebe uma comissão a cada passageiro.</p>
       </div>
       <div class="landing-cta">
-        <button class="btn-primary" id="btn-ir-cadastro">Quero participar</button>
+        <button class="btn-primary" id="btn-ir-cadastro">Quero ser parceiro</button>
         <button class="btn-ghost" id="btn-ir-login">Já tenho conta, entrar</button>
       </div>
     </section>
@@ -368,6 +356,10 @@
           <p>O aluno deixa o contato e a nossa equipe chama no WhatsApp: cotação, documentação, tudo. Você não precisa vender nada.</p></div></div>
         <div class="manual-step"><div class="num">3</div><div class="txt"><h4>Você recebe</h4>
           <p>Fechou a viagem, a comissão aparece no app na hora. Todo dia 20 o pagamento cai na sua chave Pix.</p></div></div>
+      </div>
+      <div class="comm-leve" id="hook-figures">
+        <span><b id="hook-valor-primeira">R$100</b> por passageiro na 1&ordf; viagem</span>
+        <span class="hidden" id="hook-figure-recorrente"><b id="hook-valor-recorrente">R$0</b> nas viagens seguintes</span>
       </div>
     </section>
 
@@ -495,7 +487,7 @@
         <details><summary>E se o aluno fechar só meses depois?</summary><p>A indicação fica registrada no seu nome. Quando a viagem fechar, a comissão é lançada para você.</p></details>
       </div>
       <div class="landing-cta" style="margin-top:20px;">
-        <button class="btn-primary" data-ir="cadastro">Quero participar</button>
+        <button class="btn-primary" data-ir="cadastro">Quero ser parceiro</button>
       </div>
     </section>
 
@@ -1171,7 +1163,6 @@ async function preencherFigurasComissao(){
     hookP.textContent = 'R$' + primeira;
     $('#hook-figure-recorrente').classList.toggle('hidden', recorrente <= 0);
     if(recorrente > 0) $('#hook-valor-recorrente').textContent = 'R$' + recorrente;
-    const ex = $('#hook-exemplo'); if(ex) ex.textContent = `Equipe de 8 no Brasileiro = R$ ${(primeira*8).toLocaleString('pt-BR')} no seu Pix`;
   }
 
   const manualP = $('#manual-valor-primeira');
