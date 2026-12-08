@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#0B1F3A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>MPH Indica | MPH Trips</title>
+<title>MPH Trips · Viagens para competição</title>
+<meta name="description" content="Passagem, hospedagem perto do ginásio e documentação para viagens de competição de jiu-jitsu. Deixe seu contato e a MPH Trips te chama no WhatsApp.">
+<meta property="og:title" content="MPH Trips · Viagens para competição">
+<meta property="og:description" content="Passagem, hospedagem perto do ginásio e documentação. Deixe seu contato e a MPH Trips te chama no WhatsApp.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
@@ -340,7 +344,7 @@
                 <div class="icon-badge">&#128273;</div>
                 <div class="txt">
                   <h4>Documentação sem complicação</h4>
-                  <p>Autorização de viagem para menores, prazos de emissão e suporte jurídico dedicado — mesmo quando o aluno não é seu filho.</p>
+                  <p>Autorização de viagem para menores, prazos de emissão e suporte jurídico dedicado — inclusive quando o menor viaja com o professor, sem os pais.</p>
                 </div>
               </div>
               <div class="diff-row">
@@ -386,11 +390,11 @@
         <div class="figures" id="hook-figures">
           <div class="figure">
             <span class="val" id="hook-valor-primeira">R$100</span>
-            <span class="lbl">1&ordf; viagem &middot; por pax</span>
+            <span class="lbl">1&ordf; viagem &middot; por passageiro</span>
           </div>
           <div class="figure hidden" id="hook-figure-recorrente">
             <span class="val" id="hook-valor-recorrente">R$0</span>
-            <span class="lbl">viagens seguintes &middot; por pax</span>
+            <span class="lbl">viagens seguintes &middot; por passageiro</span>
           </div>
         </div>
       </div>
@@ -490,7 +494,7 @@
           <label>Para qual campeonato ou viagem? (opcional)</label>
           <textarea id="ind-obs" placeholder="Ex: Brasileiro em São Paulo, eu e meu filho"></textarea>
         </div>
-        <button class="btn-primary" id="btn-ind-enviar">Quero ser chamado</button>
+        <button class="btn-primary" id="btn-ind-enviar">Quero que me chamem</button>
         <div id="ind-err" class="err hidden"></div>
         <p style="font-size:11.5px;color:var(--text-muted);margin-top:12px;text-align:center;line-height:1.5;">
           Seus dados são usados só para a MPH Trips falar com você.
@@ -540,7 +544,7 @@
       <img class="logo-img lg" alt="MPH Trips">
       <div class="eyebrow">MPH Trips · Indicação</div>
       <h1>Indique seus alunos.<br>A gente cuida da viagem.</h1>
-      <p>Indique alunos, acompanhe o fechamento e receba sua comissão todo dia 20.</p>
+      <p>Acompanhe cada indicação e receba sua comissão todo dia 20, via Pix.</p>
     </div>
 
     <main style="padding-top:0;">
@@ -659,7 +663,7 @@
     </header>
     <main>
       <div class="tabs">
-        <button class="tab-btn active" data-ptab="leads">Leads</button>
+        <button class="tab-btn active" data-ptab="leads">Indicações</button>
         <button class="tab-btn" data-ptab="divulgar">Divulgar</button>
         <button class="tab-btn" data-ptab="comissoes">Comissões</button>
         <button class="tab-btn" data-ptab="manual">Como Funciona</button>
@@ -678,7 +682,7 @@
         </div>
 
         <div class="card" style="margin-bottom:20px;">
-          <h2 class="section-title" style="margin-bottom:12px;">Indicar novo lead</h2>
+          <h2 class="section-title" style="margin-bottom:12px;">Indicar um aluno</h2>
           <button class="btn-contatos hidden" id="btn-escolher-contato">&#128222; Escolher dos contatos do celular</button>
           <div class="field">
             <label>Nome</label>
@@ -700,7 +704,7 @@
           <div class="leaderboard" id="ranking-prof"></div>
         </div>
 
-        <h2 class="section-title">Leads indicados</h2>
+        <h2 class="section-title">Minhas indicações</h2>
         <div id="lista-meus-leads"><div class="loading">Carregando…</div></div>
       </div>
 
@@ -716,20 +720,20 @@
           <h2 class="section-title">Como funciona o programa</h2>
           <p style="font-size:13.5px;color:var(--text-muted);line-height:1.6;margin-bottom:18px;">
             Você indica pessoas que podem viajar com a MPH Trips — alunos, pais de atleta, qualquer contato seu —
-            e ganha uma comissão sempre que a viagem fecha. Simples assim.
+            e ganha uma comissão quando a viagem fecha. Simples assim.
           </p>
           <div class="manual-step">
             <div class="num">1</div>
             <div class="txt">
               <h4>Indique</h4>
-              <p>Na aba Leads, preencha nome e telefone da pessoa. Se quiser, deixe uma observação (ex: pai de atleta kids, adulto faixa roxa) pra equipe já ir se situando.</p>
+              <p>Na aba Indicações, mande o seu link ou preencha nome e telefone da pessoa. Se quiser, deixe uma observação (ex: pai de atleta kids, adulto faixa roxa) pra equipe já ir se situando.</p>
             </div>
           </div>
           <div class="manual-step">
             <div class="num">2</div>
             <div class="txt">
               <h4>Acompanhe</h4>
-              <p>A equipe MPH entra em contato com o indicado. O status muda pra Fechado ou Não fechado conforme o atendimento avança — você acompanha tudo na aba Leads.</p>
+              <p>A equipe MPH entra em contato com o indicado. O status começa em Pendente, passa para Em atendimento e termina em Fechado ou Não fechado. Você acompanha tudo na aba Indicações.</p>
             </div>
           </div>
           <div class="manual-step">
@@ -970,7 +974,7 @@
             <span>
               <span class="section-title" style="display:block;margin-bottom:4px;font-size:16px;">Mostrar ranking aos professores</span>
               <span style="font-size:12px;color:var(--text-muted);line-height:1.5;display:block;">
-                Desligado: só a equipe vê o ranking (Visão Geral). Ligado: os professores veem, na aba Leads,
+                Desligado: só a equipe vê o ranking (Visão Geral). Ligado: os professores veem, na aba Indicações,
                 os 10 que mais indicaram no mês, só com o primeiro nome e a academia.
               </span>
             </span>
@@ -1137,6 +1141,8 @@ function showView(id){
   ['view-landing','view-indicacao','view-auth','view-reset-senha','view-professor','view-admin'].forEach(v=>{
     $('#'+v).classList.toggle('hidden', v!==id);
   });
+  // o aluno (página do link) só vê "MPH Trips"; o nome MPH Indica fica para professores e equipe
+  document.title = (id==='view-indicacao' || id==='view-landing') ? 'MPH Trips · Viagens para competição' : 'MPH Indica | MPH Trips';
 }
 
 function confirmModal(title, message, onConfirm, confirmLabel){
@@ -1348,7 +1354,7 @@ $('#btn-add-lead').addEventListener('click', async ()=>{
   btn.disabled = false;
   if(error){ toast('Erro ao indicar: ' + error.message); return; }
   $('#lead-nome').value=''; $('#lead-telefone').value=''; $('#lead-obs').value='';
-  toast('Lead indicado!');
+  toast('Indicação enviada!');
   loadMeusLeads();
 });
 
@@ -1724,7 +1730,7 @@ function abrirModalApagarProfessor(profId){
   if(!p) return;
   confirmModal(
     'Apagar este professor?',
-    `${escapeHtml(p.nome)} · ${escapeHtml(p.academia||'—')}. Isso não pode ser desfeito. Se ele já tiver leads ou comissões lançadas, não vai ser possível apagar — nesse caso, fale comigo pra decidir o melhor caminho.`,
+    `${escapeHtml(p.nome)} · ${escapeHtml(p.academia||'—')}. Isso não pode ser desfeito. Se ele já tiver leads ou comissões lançadas, o app não deixa apagar, para não perder o histórico.`,
     async ()=>{
       const { error } = await sb.from('professores').delete().eq('id', profId);
       if(error){
@@ -2186,7 +2192,7 @@ function abrirModalPagamento(nome, total, onConfirm){
   backdrop.innerHTML = `
     <div class="modal">
       <h3>Confirmar pagamento</h3>
-      <p>Marcar ${brl(total)} como pago para ${escapeHtml(nome)}? Essa ação não pode ser desfeita pelo app.</p>
+      <p>Marcar ${brl(total)} como pago para ${escapeHtml(nome)}? Se precisar corrigir depois, use Editar na aba Comissões.</p>
       <div class="field">
         <label>Comprovante do Pix (opcional · imagem ou PDF até 5 MB)</label>
         <input type="file" id="modal-comprovante" accept="image/jpeg,image/png,image/webp,application/pdf">
@@ -2388,7 +2394,7 @@ $('#btn-ind-enviar').addEventListener('click', async ()=>{
   if(btn.disabled) return;
   btn.disabled = true; btn.textContent = 'Enviando…';
   const { error } = await sb.rpc('lead_por_link', { p_codigo: codigoIndicacaoAtual, p_nome: nome, p_telefone: telefone, p_obs: obs || null });
-  btn.disabled = false; btn.textContent = 'Quero ser chamado';
+  btn.disabled = false; btn.textContent = 'Quero que me chamem';
   if(error){
     const m = error.message || '';
     if(m.includes('link_invalido')){ $('#ind-form-card').classList.add('hidden'); $('#ind-invalido-card').classList.remove('hidden'); return; }
@@ -2460,7 +2466,7 @@ async function loadMateriaisProfessor(){
   const { data, error } = await sb.from('materiais').select('*').eq('ativo', true).order('created_at', { ascending:false });
   if(error){ el.innerHTML = `<div class="empty">Erro ao carregar materiais.</div>`; return; }
   cacheMateriais = data;
-  if(!data.length){ el.innerHTML = `<div class="empty">A equipe ainda não publicou materiais. Enquanto isso, use o seu link de indicação na aba Leads.</div>`; return; }
+  if(!data.length){ el.innerHTML = `<div class="empty">A equipe ainda não publicou materiais. Enquanto isso, use o seu link de indicação na aba Indicações.</div>`; return; }
   el.innerHTML = data.map(m=>`
     <div class="material">
       ${m.imagem_url ? `<img src="${escapeHtml(m.imagem_url)}" alt="" loading="lazy">` : ''}
