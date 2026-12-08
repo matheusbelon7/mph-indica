@@ -136,6 +136,12 @@
   .testimonial-card .author .name{font-size:12.5px;font-weight:600;}
   .testimonial-card .author .role{font-size:11px;color:var(--text-muted);}
   .landing-cta{margin-top:10px;}
+  .consentimento{display:flex;gap:10px;align-items:flex-start;margin:4px 0 16px;font-size:12px;color:var(--text-muted);line-height:1.5;cursor:pointer;}
+  .consentimento input{margin-top:2px;width:18px;height:18px;flex-shrink:0;accent-color:var(--gold);}
+  .legenda-status{font-size:11.5px;color:var(--text-muted);line-height:1.6;margin:-4px 0 12px;}
+  .legenda-status b{color:var(--text);font-weight:600;}
+  .regra-comissao{font-size:12.5px;color:var(--text-muted);line-height:1.55;margin:10px 0 14px;}
+  .regra-comissao b{color:var(--text);}
   .comm-leve{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:14px;font-size:13px;color:var(--text-muted);text-align:center;}
   .comm-leve b{color:var(--gold-bright);font-weight:600;}
   .faq details{background:var(--navy-card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;}
@@ -333,13 +339,14 @@
 <div id="app">
 
   <!-- ============ LANDING (QUEM SOMOS) ============ -->
-  <div id="view-landing">
+  <div id="view-carregando" class="loading" style="padding:120px 20px;text-align:center;">Carregando…</div>
+  <div id="view-landing" class="hidden">
     <section class="landing-section hero-section">
       <div class="landing-hero">
         <img class="logo-img lg" alt="MPH Trips">
         <div class="eyebrow">MPH Trips &middot; Parceria com professores</div>
         <h1>Seus alunos viajando bem.<br>E você ganha junto.</h1>
-        <p style="color:var(--text);font-size:14.5px;">Indique a MPH Trips para quem vai competir. A gente cuida da viagem do começo ao fim, seus alunos ganham seguro viagem e você recebe uma comissão a cada passageiro.</p>
+        <p style="color:var(--text);font-size:14.5px;">Indique a MPH Trips para quem vai competir. A gente cuida da viagem do começo ao fim, seus alunos ganham seguro viagem e você recebe uma comissão por passageiro na primeira viagem de cada aluno.</p>
       </div>
       <div class="landing-cta">
         <button class="btn-primary" id="btn-ir-cadastro">Quero ser parceiro</button>
@@ -619,17 +626,21 @@
             <input type="text" id="in-cidade" placeholder="Sua cidade">
           </div>
           <div class="field">
-            <label>Data de nascimento</label>
+            <label>Data de nascimento (opcional)</label>
             <input type="date" id="in-nascimento">
           </div>
           <div class="field">
             <label>Chave Pix</label>
             <input type="text" id="in-pix" placeholder="CPF, e-mail, telefone ou chave aleatória">
           </div>
+          <label class="consentimento">
+            <input type="checkbox" id="in-consentimento">
+            <span>Autorizo a MPH Trips a usar meus dados (nome, contato, academia e chave Pix) para o programa de parceria e o pagamento das comissões. Posso pedir a exclusão a qualquer momento pelo contato@mphtrips.com.</span>
+          </label>
         </div>
 
         <button class="btn-primary" id="btn-entrar">Entrar</button>
-        <button class="btn-ghost hidden" id="btn-cadastrar">Criar minha conta</button>
+        <button class="btn-primary hidden" id="btn-cadastrar">Criar minha conta</button>
 
         <div id="esqueci-senha-wrap" style="text-align:center;margin-top:12px;">
           <a href="#" id="link-esqueci-senha" style="font-size:12.5px;color:var(--text-muted);">Esqueci minha senha</a>
@@ -714,7 +725,7 @@
       <div id="ptab-leads">
         <div class="share-card">
           <h2>Seu link de indicação</h2>
-          <p>Mande no grupo da academia ou para um aluno. Quem abrir preenche o próprio contato e o lead entra direto na sua lista. A página não fala de indicação nem de comissão.</p>
+          <p>Mande no grupo da academia ou para um aluno. Quem abrir preenche o próprio contato e o lead entra direto na sua lista. O aluno vê a oferta da viagem e o benefício dele; a comissão aparece só para você.</p>
           <div class="share-link" id="meu-link">—</div>
           <div class="btn-row">
             <button class="btn-whats" id="btn-link-whats">Enviar no WhatsApp</button>
@@ -746,6 +757,7 @@
         </div>
 
         <h2 class="section-title">Minhas indicações</h2>
+        <p class="legenda-status"><b>Pendente:</b> a equipe ainda vai chamar · <b>Em atendimento:</b> conversa em andamento · <b>Fechado:</b> viagem comprada, comissão lançada · <b>Não fechado:</b> não viajou com a MPH desta vez</p>
         <div id="lista-meus-leads"><div class="loading">Carregando…</div></div>
       </div>
 
@@ -823,6 +835,7 @@
           </div>
         </div>
         <div class="payment-forecast" id="prof-payment-forecast"></div>
+        <p class="regra-comissao" id="regra-comissao"></p>
         <div class="filter-row">
           <select class="select-filter" id="filtro-mes-professor">
             <option value="todos">Todos os meses</option>
@@ -852,7 +865,7 @@
             <input type="text" id="perfil-cidade">
           </div>
           <div class="field">
-            <label>Data de nascimento</label>
+            <label>Data de nascimento (opcional)</label>
             <input type="date" id="perfil-nascimento">
           </div>
           <div class="field">
@@ -1124,6 +1137,14 @@ function initScrollReveal(){
 }
 initScrollReveal();
 
+// (43) 99999-9999 para exibir e salvar; outro formato fica como veio
+function formatarFone(t){
+  let d = String(t||'').replace(/\D/g,'');
+  if((d.length===12 || d.length===13) && d.startsWith('55')) d = d.slice(2);
+  if(d.length===11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+  if(d.length===10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  return String(t||'');
+}
 const brl = (n) => 'R$ ' + Number(n||0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
 const fmtData = (iso) => new Date(iso).toLocaleDateString('pt-BR', {day:'2-digit', month:'short'});
 const monthKey = (iso) => { const d = new Date(iso); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
@@ -1182,7 +1203,7 @@ function toast(msg, duration){
 }
 
 function showView(id){
-  ['view-landing','view-indicacao','view-auth','view-reset-senha','view-professor','view-admin'].forEach(v=>{
+  ['view-carregando','view-landing','view-indicacao','view-auth','view-reset-senha','view-professor','view-admin'].forEach(v=>{
     $('#'+v).classList.toggle('hidden', v!==id);
   });
   // o aluno (página do link) só vê "MPH Trips"; o nome MPH Indica fica para professores e equipe
@@ -1238,6 +1259,21 @@ $('#back-to-landing').addEventListener('click', (e)=>{
   irPara('');
 });
 
+// mensagens do Supabase (em inglês) para português
+function traduzErro(msg){
+  const m = String(msg||'');
+  console.warn('erro original:', m);
+  if(/invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+  if(/already registered|already been registered|user already exists/i.test(m)) return 'Já existe uma conta com este e-mail. Tente entrar.';
+  if(/email not confirmed/i.test(m)) return 'Confirme seu e-mail antes de entrar.';
+  if(/password should be at least|password.*(short|weak)/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
+  if(/should be different/i.test(m)) return 'A nova senha precisa ser diferente da atual.';
+  if(/rate limit|for security purposes|too many/i.test(m)) return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
+  if(/invalid.*email|email.*invalid|unable to validate email/i.test(m)) return 'Esse e-mail não é válido. Confira e tente de novo.';
+  if(/failed to fetch|networkerror|network request failed/i.test(m)) return 'Sem conexão com o servidor. Tente de novo em instantes.';
+  if(/expired|invalid.*(token|link)/i.test(m)) return 'Esse link expirou. Peça um novo em "Esqueci minha senha".';
+  return 'Não deu certo agora. Tente de novo em instantes.';
+}
 function showAuthErr(msg){
   const el = $('#auth-err');
   el.textContent = msg;
@@ -1250,7 +1286,7 @@ $('#btn-entrar').addEventListener('click', async ()=>{
   if(!email || !senha){ showAuthErr('Preencha e-mail e senha.'); return; }
   $('#auth-err').classList.add('hidden');
   const { error } = await sb.auth.signInWithPassword({ email, password: senha });
-  if(error){ showAuthErr('Não consegui entrar: ' + error.message); return; }
+  if(error){ showAuthErr(traduzErro(error.message)); return; }
   await resolveSession();
 });
 
@@ -1266,9 +1302,10 @@ $('#btn-cadastrar').addEventListener('click', async ()=>{
   if(!email || !senha || !nome || !telefone || !academia || !cidade || !pix){
     showAuthErr('Preencha nome, telefone, academia, cidade, chave Pix, e-mail e senha.'); return;
   }
+  if(!$('#in-consentimento').checked){ showAuthErr('Para criar a conta, marque a autorização de uso dos dados.'); return; }
   $('#auth-err').classList.add('hidden');
   const { data, error } = await sb.auth.signUp({ email, password: senha });
-  if(error){ showAuthErr('Não consegui cadastrar: ' + error.message); return; }
+  if(error){ showAuthErr(traduzErro(error.message)); return; }
 
   const authId = data.user?.id;
   if(!authId){
@@ -1295,7 +1332,7 @@ $('#btn-enviar-recovery').addEventListener('click', async ()=>{
   errEl.classList.add('hidden');
   if(!email){ errEl.textContent = 'Digite seu e-mail.'; errEl.classList.remove('hidden'); return; }
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
-  if(error){ errEl.textContent = 'Erro ao enviar: ' + error.message; errEl.classList.remove('hidden'); return; }
+  if(error){ errEl.textContent = traduzErro(error.message); errEl.classList.remove('hidden'); return; }
   toast('Link enviado! Confira seu e-mail (e a caixa de spam).');
   $('#recovery-email').value = '';
 });
@@ -1323,7 +1360,7 @@ $('#btn-confirmar-nova-senha').addEventListener('click', async ()=>{
     errEl.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; errEl.classList.remove('hidden'); return;
   }
   const { error } = await sb.auth.updateUser({ password: novaSenha });
-  if(error){ errEl.textContent = 'Erro ao salvar: ' + error.message; errEl.classList.remove('hidden'); return; }
+  if(error){ errEl.textContent = traduzErro(error.message); errEl.classList.remove('hidden'); return; }
   toast('Senha atualizada! Entrando...');
   window.history.replaceState({}, document.title, window.location.pathname);
   await resolveSession();
@@ -1395,7 +1432,7 @@ $('#btn-add-lead').addEventListener('click', async ()=>{
   if(btn.disabled) return;
   btn.disabled = true;
   const { error } = await sb.from('leads').insert({
-    professor_id: state.professor.id, nome, telefone, observacao: obs || null
+    professor_id: state.professor.id, nome, telefone: formatarFone(telefone), observacao: obs || null
   });
   btn.disabled = false;
   if(error){ toast('Erro ao indicar: ' + error.message); return; }
@@ -1415,7 +1452,7 @@ async function loadMeusLeads(){
     <div class="lead-item">
       <div class="info">
         <div class="nome">${escapeHtml(l.nome)}${l.origem==='link' ? '<span class="badge link">pelo link</span>' : ''}</div>
-        <div class="meta">${escapeHtml(l.telefone)} · ${fmtData(l.created_at)}</div>
+        <div class="meta">${escapeHtml(formatarFone(l.telefone))} · ${fmtData(l.created_at)}</div>
         ${l.observacao ? `<div class="obs">${escapeHtml(l.observacao)}</div>` : ''}
       </div>
       <span class="badge ${l.status}">${statusLabel(l.status)}</span>
@@ -1452,6 +1489,12 @@ function renderMinhasComissoes(){
   const pendente = minhasComissoesCache.filter(v=>!v.pago).reduce((s,v)=>s+Number(v.valor_comissao),0);
   const qtdPendente = minhasComissoesCache.filter(v=>!v.pago).length;
   const forecastEl = $('#prof-payment-forecast');
+  getRegraAtiva().then(r=>{
+    const pix = state.professor?.chave_pix;
+    $('#regra-comissao').innerHTML = `Você ganha <b>${brl(r.valor_primeira)} por passageiro</b> na 1ª viagem de cada aluno` +
+      (Number(r.valor_recorrente) > 0 ? ` e ${brl(r.valor_recorrente)} nas seguintes` : '') +
+      `. O pagamento cai todo dia 20 via Pix${pix ? ` na chave <b>${escapeHtml(pix)}</b>` : ''}. Próximo: <b>${proximoDia20()}</b>.`;
+  });
   if(qtdPendente > 0){
     forecastEl.innerHTML = `${qtdPendente} comissão${qtdPendente>1?'ões':''} lançada${qtdPendente>1?'s':''}, totalizando <strong>${brl(pendente)}</strong>. Previsão de pagamento: <strong>${proximoDia20()}</strong>.`;
     forecastEl.classList.remove('hidden');
@@ -1858,7 +1901,7 @@ function renderAdminLeads(){
       <div class="row1">
         <div>
           <div class="nome">${escapeHtml(l.nome)}${l.origem==='link' ? '<span class="badge link">pelo link</span>' : ''}</div>
-          <div class="prof">${escapeHtml(l.telefone)} · indicado por ${escapeHtml(l.professores?.nome || '—')}</div>
+          <div class="prof">${escapeHtml(formatarFone(l.telefone))} · indicado por ${escapeHtml(l.professores?.nome || '—')}</div>
           <div class="prof">Chegou em ${fmtData(l.created_at)} (${diasDesde(l.created_at)} dias)${l.atendido_por ? ` · atendido por ${escapeHtml(l.atendido_por)}` : ''}</div>
           ${leadParado(l) ? `<div class="alerta">&#9888;&#65039; Parado há ${diasDesde(l.created_at)} dias</div>` : ''}
           ${outros.length ? `<div class="alerta">&#9888;&#65039; Mesmo telefone indicado também por ${escapeHtml(outros.join(', '))}</div>` : ''}
@@ -2381,7 +2424,7 @@ function foneParaWhats(fone){
 }
 function linkWhats(fone, texto){
   const numero = foneParaWhats(fone);
-  return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(texto);
+  return 'https://api.whatsapp.com/send?phone=' + numero + '&text=' + encodeURIComponent(texto);
 }
 async function copiarTexto(texto){
   try{ await navigator.clipboard.writeText(texto); toast('Copiado!'); }
@@ -2428,7 +2471,7 @@ function mostrarMeuLink(){
 $('#btn-link-copiar').addEventListener('click', ()=>{ if(meuLink()) copiarTexto(meuLink()); });
 $('#btn-link-whats').addEventListener('click', ()=>{
   if(!meuLink()) return;
-  window.open('https://wa.me/?text=' + encodeURIComponent(textoConvite()), '_blank', 'noopener');
+  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(textoConvite()), '_blank', 'noopener');
 });
 
 // página que o aluno abre
@@ -2570,7 +2613,7 @@ document.body.addEventListener('click', async (e)=>{
         if(err && err.name === 'AbortError') return;   // a pessoa cancelou
       }
     }
-    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+    window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(texto), '_blank', 'noopener');
   }
 });
 
@@ -2690,6 +2733,9 @@ let rotaExibida = null;
 function aplicarRota(){
   if(isPasswordRecoveryUrl()) return;
   $$('.modal-backdrop').forEach(m=>m.remove());   // voltar com um modal aberto fecha o modal
+  // erro de uma tela não aparece na outra; senha digitada não fica no campo
+  $$('#view-auth .err, #view-reset-senha .err, #recovery-err').forEach(e=>e.classList.add('hidden'));
+  if($('#in-senha')) $('#in-senha').value = '';
   let rota = rotaAtual();
 
   // link de indicação (/apelido ou #/i/apelido): vale para qualquer um, logado ou não
