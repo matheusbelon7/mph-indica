@@ -309,6 +309,11 @@
   .material .acts{display:flex;gap:8px;flex-wrap:wrap;}
   .material.oculto{opacity:0.55;}
   .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;}
+  .admin-list-item .obs{font-size:12.5px;color:var(--text-muted);font-style:italic;}
+  .alerta{font-size:11.5px;color:var(--gold-bright);margin-top:4px;}
+  .nota{font-size:12px;color:var(--text);background:var(--navy-elevated);border-left:3px solid var(--blue);
+    border-radius:6px;padding:7px 10px;margin-top:8px;white-space:pre-wrap;}
+  a.btn-sm{text-decoration:none;text-align:center;display:block;}
   .toggle-row input{width:22px;height:22px;accent-color:var(--gold);flex-shrink:0;}
 </style>
 </head>
@@ -534,7 +539,7 @@
       <a href="#" class="back-link" id="back-to-landing">&larr; Sobre a MPH Trips</a><br>
       <img class="logo-img lg" alt="MPH Trips">
       <div class="eyebrow">MPH Trips · Indicação</div>
-      <h1>Cada indicação sua<br>vira embarque garantido.</h1>
+      <h1>Indique seus alunos.<br>A gente cuida da viagem.</h1>
       <p>Indique alunos, acompanhe o fechamento e receba sua comissão todo dia 20.</p>
     </div>
 
@@ -870,7 +875,24 @@
             <div class="label">Leads este mês</div>
             <div class="value" id="metric-leads-mes">0</div>
           </div>
+          <div class="metric-card">
+            <div class="label">Fechamentos este mês</div>
+            <div class="value" id="metric-fechamentos-mes">0</div>
+            <div class="sub" id="metric-comissao-mes">R$ 0,00 em comissão</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Conversão geral</div>
+            <div class="value" id="metric-conversao">—</div>
+            <div class="sub" id="metric-conversao-sub">leads fechados / decididos</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Leads parados</div>
+            <div class="value" id="metric-parados">0</div>
+            <div class="sub">sem andar há mais de 7 dias</div>
+          </div>
         </div>
+        <h2 class="section-title">Quem mais trouxe vendas</h2>
+        <div class="leaderboard" id="leaderboard-vendas"><div class="loading">Carregando…</div></div>
         <h2 class="section-title">Top indicadores do mês</h2>
         <div class="leaderboard" id="leaderboard-mes"><div class="loading">Carregando…</div></div>
       </div>
@@ -882,6 +904,7 @@
           <button class="chip" data-status="em_atendimento">Em atendimento</button>
           <button class="chip" data-status="fechado">Fechados</button>
           <button class="chip" data-status="nao_fechado">Não fechados</button>
+          <button class="chip" data-status="parados">Parados (+7 dias)</button>
         </div>
         <div id="lista-admin-leads"><div class="loading">Carregando…</div></div>
       </div>
@@ -930,6 +953,10 @@
           <div class="field">
             <label>Imagem (opcional · JPG, PNG ou WEBP até 5 MB)</label>
             <input type="file" id="mat-imagem" accept="image/jpeg,image/png,image/webp">
+          </div>
+          <div class="field">
+            <label>Válido até (opcional · depois dessa data some sozinho para os professores)</label>
+            <input type="date" id="mat-validade">
           </div>
           <button class="btn-primary" id="btn-salvar-material">Publicar para os professores</button>
         </div>
@@ -1296,6 +1323,7 @@ const PROF_TABS = ['leads','divulgar','comissoes','manual','perfil'];
 function showProfTab(tab){
   $$('#view-professor [data-ptab]').forEach(b=>b.classList.toggle('active', b.dataset.ptab===tab));
   PROF_TABS.forEach(t=>$('#ptab-'+t).classList.toggle('hidden', t!==tab));
+  $(`#view-professor [data-ptab="${tab}"]`)?.scrollIntoView({ block:'nearest', inline:'center' });
 }
 $$('#view-professor [data-ptab]').forEach(btn=>{
   btn.addEventListener('click', ()=>irPara(btn.dataset.ptab));
@@ -1407,6 +1435,7 @@ function renderMinhasComissoes(){
       <div class="amount">
         <div class="val">${brl(v.valor_comissao)}</div>
         <div class="status ${v.pago?'pago':''}">${v.pago ? 'Pago' : 'A pagar'}</div>
+        ${v.comprovante_caminho ? `<button class="btn-sm outline" style="margin-top:6px;padding:5px 8px;font-size:11px;" data-comprovante="${escapeHtml(v.comprovante_caminho)}">Comprovante</button>` : ''}
       </div>
     </div>
   `).join('');
@@ -1445,6 +1474,7 @@ const ADMIN_TABS = ['geral','leads','comissoes','professores','pagamentos','mate
 function showAdminTab(tab){
   $$('#view-admin [data-atab]').forEach(b=>b.classList.toggle('active', b.dataset.atab===tab));
   ADMIN_TABS.forEach(t=>$('#atab-'+t).classList.toggle('hidden', t!==tab));
+  $(`#view-admin [data-atab="${tab}"]`)?.scrollIntoView({ block:'nearest', inline:'center' });
 }
 $$('#view-admin [data-atab]').forEach(btn=>{
   btn.addEventListener('click', ()=>irPara(btn.dataset.atab));
@@ -1470,13 +1500,36 @@ async function loadAdminOverview(){
   $('#metric-pago-mes').textContent = brl(pagoMes);
   $('#metric-pendente').textContent = brl(pendenteTotal);
 
+  const vendasMes = (vendas||[]).filter(v=>monthKey(v.data_fechamento)===curMonthKey);
+  $('#metric-fechamentos-mes').textContent = vendasMes.length;
+  $('#metric-comissao-mes').textContent = brl(vendasMes.reduce((s,v)=>s+Number(v.valor_comissao),0)) + ' em comissão';
+
+  const vendasPorProf = {};
+  (vendas||[]).forEach(v=>{
+    const k = v.professores?.nome || '—';
+    vendasPorProf[k] = vendasPorProf[k] || { qtd:0, pax:0 };
+    vendasPorProf[k].qtd += 1; vendasPorProf[k].pax += Number(v.passageiros||0);
+  });
+  const rankVendas = Object.entries(vendasPorProf).sort((a,b)=>b[1].pax-a[1].pax).slice(0,5);
+  $('#leaderboard-vendas').innerHTML = rankVendas.length ? rankVendas.map(([nome,r],i)=>`
+    <div class="item">
+      <div class="rank">${i+1}º</div>
+      <div class="nome">${escapeHtml(nome)}</div>
+      <div class="qtd">${r.pax} pax · ${r.qtd} venda${r.qtd>1?'s':''}</div>
+    </div>`).join('') : `<div class="empty" style="padding:14px;">Nenhuma venda lançada ainda.</div>`;
+
   const { data: professoresData } = await sb.from('professores').select('id, created_at');
   const totalProf = professoresData?.length || 0;
   $('#metric-professores').textContent = totalProf;
   const cadastrosMes = (professoresData||[]).filter(p=>monthKey(p.created_at)===curMonthKey).length;
   $('#metric-cadastros-mes').textContent = cadastrosMes;
 
-  const { data: leadsData } = await sb.from('leads').select('created_at, professor_id, professores(nome)');
+  const { data: leadsData } = await sb.from('leads').select('created_at, status, professor_id, professores(nome)');
+  const fechadosTot = (leadsData||[]).filter(l=>l.status==='fechado').length;
+  const decididos = (leadsData||[]).filter(l=>l.status==='fechado' || l.status==='nao_fechado').length;
+  $('#metric-conversao').textContent = decididos ? Math.round(100*fechadosTot/decididos) + '%' : '—';
+  $('#metric-conversao-sub').textContent = `${fechadosTot} fechado${fechadosTot===1?'':'s'} de ${decididos} decidido${decididos===1?'':'s'}`;
+  $('#metric-parados').textContent = (leadsData||[]).filter(leadParado).length;
   const leadsMes = (leadsData||[]).filter(l=>monthKey(l.created_at)===curMonthKey);
   $('#metric-leads-mes').textContent = leadsMes.length;
 
@@ -1548,6 +1601,13 @@ async function loadAdminProfessores(){
     data.map(p=>`<option value="${p.id}">${escapeHtml(p.nome)}</option>`).join('');
 }
 
+function mensagemParaProfessor(p){
+  const primeiro = (p.nome||'').trim().split(' ')[0];
+  if(p.status === 'nunca') return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 Vi que você se cadastrou no MPH Indica e ainda não indicou ninguém. Ficou mais fácil: no app tem um link seu pra mandar no grupo da academia, e o aluno preenche o contato sozinho. Na aba Divulgar tem material pronto. Dá uma olhada: ${location.origin}`;
+  if(p.status === 'inativo') return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 Tem campeonato chegando e a galera vai precisar de passagem e hotel. No app tem material novo pra divulgar e o seu link de indicação pronto pra mandar no grupo: ${location.origin}`;
+  return `Oi, ${primeiro}! Aqui é da MPH Trips 🥋 `;
+}
+
 function renderAdminProfessores(){
   const el = $('#lista-admin-professores');
   let lista = cacheProfessoresEngajamento;
@@ -1565,6 +1625,7 @@ function renderAdminProfessores(){
         <div>
           <div class="nome">${escapeHtml(p.nome)}</div>
           <div class="prof">${escapeHtml(p.academia||'—')} &middot; ${escapeHtml(p.cidade||'—')}</div>
+          ${p.codigo_indicacao ? `<div class="prof">Link: ${escapeHtml(location.host)}/<strong>${escapeHtml(p.codigo_indicacao)}</strong></div>` : ''}
           <div class="prof">Cadastrado em ${fmtData(p.created_at)} &middot; ${p.ultimoLead ? 'último lead '+fmtData(p.ultimoLead) : 'nunca indicou'}</div>
         </div>
         <div style="text-align:right;">
@@ -1572,7 +1633,7 @@ function renderAdminProfessores(){
           <span class="badge ${statusClass}" style="margin-top:6px;display:inline-block;">${statusLabel}</span>
         </div>
       </div>
-      ${foneLink ? `<div class="acts"><a class="btn-sm green" style="text-decoration:none;text-align:center;display:block;" href="https://wa.me/${foneLink}" target="_blank" rel="noopener">Chamar no WhatsApp</a></div>` : ''}
+      ${foneLink ? `<div class="acts"><a class="btn-sm green" href="${linkWhats(p.telefone, mensagemParaProfessor(p))}" target="_blank" rel="noopener">${p.status==='ativo' ? 'Chamar no WhatsApp' : 'Chamar de volta no WhatsApp'}</a></div>` : ''}
       <div class="acts">
         <button class="btn-sm outline" data-editar-professor="${p.id}">Editar</button>
         <button class="btn-sm red" data-apagar-professor="${p.id}">Apagar</button>
@@ -1625,6 +1686,10 @@ function abrirModalEditarProfessor(profId){
         <label>Chave Pix</label>
         <input type="text" id="edit-prof-pix" value="${escapeHtml(p.chave_pix||'')}">
       </div>
+      <div class="field">
+        <label>Link de indicação: ${escapeHtml(location.host)}/…</label>
+        <input type="text" id="edit-prof-codigo" value="${escapeHtml(p.codigo_indicacao||'')}" autocapitalize="off" spellcheck="false">
+      </div>
       <button class="btn-primary" id="modal-salvar-professor">Salvar alterações</button>
       <button class="btn-ghost" id="modal-cancelar-professor">Cancelar</button>
     </div>
@@ -1637,9 +1702,14 @@ function abrirModalEditarProfessor(profId){
     const academia = $('#edit-prof-academia').value.trim();
     const cidade = $('#edit-prof-cidade').value.trim();
     const chave_pix = $('#edit-prof-pix').value.trim();
+    const codigo_indicacao = $('#edit-prof-codigo').value.trim().toLowerCase();
     if(!nome || !telefone || !academia || !cidade || !chave_pix){ toast('Preencha todos os campos.'); return; }
-    const { error } = await sb.from('professores').update({ nome, telefone, academia, cidade, chave_pix }).eq('id', profId);
-    if(error){ toast('Erro ao salvar: '+error.message); return; }
+    if(!/^[a-z0-9]{3,30}$/.test(codigo_indicacao)){ toast('O link aceita só letras minúsculas e números, de 3 a 30 caracteres.'); return; }
+    const { error } = await sb.from('professores').update({ nome, telefone, academia, cidade, chave_pix, codigo_indicacao }).eq('id', profId);
+    if(error){
+      toast(error.code === '23505' ? 'Esse link já é de outro professor. Escolha outro.' : 'Erro ao salvar: '+error.message);
+      return;
+    }
     toast('Professor atualizado!');
     backdrop.remove();
     loadAdminProfessores(); loadAdminOverview(); loadAdminLeads(); loadAdminComissoes();
@@ -1675,48 +1745,155 @@ async function loadAdminLeads(){
     .order('created_at', { ascending:false });
   if(error){ $('#lista-admin-leads').innerHTML = `<div class="empty">Erro ao carregar leads.</div>`; return; }
   cacheLeads = data;
+  const { data: notas } = await sb.from('lead_anotacoes').select('lead_id, texto');
+  cacheAnotacoes = {};
+  (notas||[]).forEach(n=>{ cacheAnotacoes[n.lead_id] = n.texto; });
   renderAdminLeads();
+}
+
+let cacheAnotacoes = {};
+const DIAS_PARADO = 7;
+function leadParado(l){
+  return (l.status==='pendente' || l.status==='em_atendimento') && diasDesde(l.created_at) > DIAS_PARADO;
+}
+// telefone comparável: só dígitos, sem o 55 do Brasil
+function foneChave(t){
+  let d = String(t||'').replace(/\D/g,'');
+  if(d.length > 11 && d.startsWith('55')) d = d.slice(2);
+  return d;
+}
+function mensagemParaLead(l){
+  const primeiro = (l.nome||'').trim().split(' ')[0];
+  const prof = (l.professores?.nome||'').trim().split(' ')[0];
+  const origem = l.origem==='link' || !prof
+    ? 'Recebemos seu contato pelo nosso site.'
+    : `O ${prof} passou seu contato pra gente.`;
+  return `Oi, ${primeiro}! Aqui é da MPH Trips ✈️🥋 ${origem} A gente cuida de passagem, hospedagem e documentação para viagens de competição. Para qual campeonato você está se programando?`;
 }
 
 function renderAdminLeads(){
   const el = $('#lista-admin-leads');
-  const filtrados = filtroAtual==='todos' ? cacheLeads : cacheLeads.filter(l=>l.status===filtroAtual);
+  const filtrados = filtroAtual==='todos' ? cacheLeads
+    : filtroAtual==='parados' ? cacheLeads.filter(leadParado)
+    : cacheLeads.filter(l=>l.status===filtroAtual);
   if(!filtrados.length){ el.innerHTML = `<div class="empty">Nenhum lead nesse filtro.</div>`; return; }
-  el.innerHTML = filtrados.map(l=>`
+
+  // mesmo telefone indicado por professores diferentes
+  const profsPorFone = {};
+  cacheLeads.forEach(l=>{
+    const k = foneChave(l.telefone); if(k.length < 10) return;
+    (profsPorFone[k] = profsPorFone[k] || new Set()).add(l.professores?.nome || '—');
+  });
+
+  el.innerHTML = filtrados.map(l=>{
+    const outros = [...(profsPorFone[foneChave(l.telefone)] || [])].filter(n=>n !== (l.professores?.nome || '—'));
+    const nota = cacheAnotacoes[l.id];
+    const temWhats = !!foneParaWhats(l.telefone);
+    return `
     <div class="admin-list-item">
       <div class="row1">
         <div>
           <div class="nome">${escapeHtml(l.nome)}${l.origem==='link' ? '<span class="badge link">pelo link</span>' : ''}</div>
           <div class="prof">${escapeHtml(l.telefone)} · indicado por ${escapeHtml(l.professores?.nome || '—')}</div>
-          ${l.atendido_por ? `<div class="prof">Atendido por ${escapeHtml(l.atendido_por)}</div>` : ''}
+          <div class="prof">Chegou em ${fmtData(l.created_at)} (${diasDesde(l.created_at)} dias)${l.atendido_por ? ` · atendido por ${escapeHtml(l.atendido_por)}` : ''}</div>
+          ${leadParado(l) ? `<div class="alerta">&#9888;&#65039; Parado há ${diasDesde(l.created_at)} dias</div>` : ''}
+          ${outros.length ? `<div class="alerta">&#9888;&#65039; Mesmo telefone indicado também por ${escapeHtml(outros.join(', '))}</div>` : ''}
         </div>
         <span class="badge ${l.status}">${statusLabel(l.status)}</span>
       </div>
       ${l.observacao ? `<div class="obs" style="margin-top:8px;">${escapeHtml(l.observacao)}</div>` : ''}
+      ${nota ? `<div class="nota">&#128221; ${escapeHtml(nota)}</div>` : ''}
+      <div class="acts">
+        ${temWhats ? `<a class="btn-sm green" target="_blank" rel="noopener" href="${linkWhats(l.telefone, mensagemParaLead(l))}">WhatsApp</a>` : ''}
+        <button class="btn-sm outline" data-anotar="${l.id}">Anotações</button>
+        ${l.status==='fechado' ? `<button class="btn-sm outline" data-novavenda="${l.id}">Nova venda</button>` : ''}
+      </div>
       ${(l.status==='pendente' || l.status==='em_atendimento') ? `
         <div class="acts">
           ${l.status==='pendente' ? `<button class="btn-sm outline" data-atender="${l.id}">Iniciar atendimento</button>` : ''}
           <button class="btn-sm green" data-fechar="${l.id}">Marcar fechado</button>
           <button class="btn-sm red" data-naofechar="${l.id}">Não fechou</button>
         </div>` : ''}
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
+}
+
+async function salvarAnotacao(leadId, texto){
+  const { error } = await sb.from('lead_anotacoes').upsert({ lead_id: leadId, texto, updated_at: new Date().toISOString() });
+  if(error){ toast('Erro ao salvar anotação: ' + error.message); return false; }
+  cacheAnotacoes[leadId] = texto;
+  return true;
+}
+
+function abrirModalAnotacoes(leadId){
+  const lead = cacheLeads.find(l=>l.id===leadId);
+  if(!lead) return;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="modal">
+      <h3>Anotações · ${escapeHtml(lead.nome)}</h3>
+      <p>Só a equipe vê. O professor não tem acesso.</p>
+      <div class="field">
+        <textarea id="modal-anotacao" style="min-height:120px;" placeholder="O que foi oferecido, próximo contato, objeções...">${escapeHtml(cacheAnotacoes[leadId] || '')}</textarea>
+      </div>
+      <button class="btn-primary" id="modal-salvar-anotacao">Salvar</button>
+      <button class="btn-ghost" id="modal-cancelar-anotacao">Cancelar</button>
+    </div>`;
+  document.body.appendChild(backdrop);
+  $('#modal-cancelar-anotacao').addEventListener('click', ()=>backdrop.remove());
+  $('#modal-salvar-anotacao').addEventListener('click', async (ev)=>{
+    ev.target.disabled = true;
+    if(await salvarAnotacao(leadId, $('#modal-anotacao').value.trim())){
+      toast('Anotação salva!'); backdrop.remove(); renderAdminLeads();
+    } else ev.target.disabled = false;
+  });
+}
+
+function abrirModalNaoFechou(leadId){
+  const lead = cacheLeads.find(l=>l.id===leadId);
+  if(!lead) return;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="modal">
+      <h3>Marcar como não fechado?</h3>
+      <p>${escapeHtml(lead.nome)} deixa de aparecer como pendente.</p>
+      <div class="field">
+        <label>Motivo (opcional, só a equipe vê)</label>
+        <textarea id="modal-motivo" placeholder="Ex: achou caro, desistiu do campeonato, fechou com outra agência"></textarea>
+      </div>
+      <button class="btn-primary" id="modal-confirmar-naofechou">Marcar</button>
+      <button class="btn-ghost" id="modal-cancelar-naofechou">Cancelar</button>
+    </div>`;
+  document.body.appendChild(backdrop);
+  $('#modal-cancelar-naofechou').addEventListener('click', ()=>backdrop.remove());
+  $('#modal-confirmar-naofechou').addEventListener('click', async (ev)=>{
+    ev.target.disabled = true;
+    const motivo = $('#modal-motivo').value.trim();
+    const { error } = await sb.from('leads').update({ status:'nao_fechado' }).eq('id', leadId);
+    if(error){ toast('Erro: '+error.message); ev.target.disabled = false; return; }
+    if(motivo){
+      const anterior = cacheAnotacoes[leadId];
+      await salvarAnotacao(leadId, (anterior ? anterior + '\n' : '') + 'Não fechou: ' + motivo);
+    }
+    backdrop.remove();
+    toast('Marcado como não fechado.');
+    loadAdminLeads(); loadAdminOverview();
+  });
 }
 
 document.body.addEventListener('click', async (e)=>{
   const fecharId = e.target.dataset.fechar;
   const naoFecharId = e.target.dataset.naofechar;
   const atenderId = e.target.dataset.atender;
+  const anotarId = e.target.dataset.anotar;
+  const novaVendaId = e.target.dataset.novavenda;
   if(atenderId){ abrirModalAtendimento(atenderId); }
   if(fecharId){ abrirModalFechamento(fecharId); }
-  if(naoFecharId){
-    confirmModal('Marcar como não fechado?', 'Esse lead deixa de aparecer como pendente.', async ()=>{
-      const { error } = await sb.from('leads').update({ status:'nao_fechado' }).eq('id', naoFecharId);
-      if(error){ toast('Erro: '+error.message); return; }
-      toast('Marcado como não fechado.');
-      loadAdminLeads(); loadAdminOverview();
-    }, 'Marcar');
-  }
+  if(naoFecharId){ abrirModalNaoFechou(naoFecharId); }
+  if(anotarId){ abrirModalAnotacoes(anotarId); }
+  if(novaVendaId){ abrirModalFechamento(novaVendaId, true); }
 });
 
 async function abrirModalAtendimento(leadId){
@@ -1751,12 +1928,13 @@ async function abrirModalAtendimento(leadId){
   });
 }
 
-function abrirModalFechamento(leadId){
+function abrirModalFechamento(leadId, novaVenda){
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';
   backdrop.innerHTML = `
     <div class="modal">
-      <h3>Marcar fechamento</h3>
+      <h3>${novaVenda ? 'Nova venda para este cliente' : 'Marcar fechamento'}</h3>
+      ${novaVenda ? '<p>Viagem seguinte do mesmo cliente. A comissão segue o valor de "viagens seguintes" da regra vigente.</p>' : ''}
       <div class="field">
         <label>Quantidade de passageiros</label>
         <input type="number" id="modal-pax" min="1" value="1">
@@ -1845,6 +2023,7 @@ function renderAdminComissoes(){
       </div>
       <div class="acts">
         <button class="btn-sm outline" data-editar-venda="${v.id}">Editar</button>
+        ${v.comprovante_caminho ? `<button class="btn-sm outline" data-comprovante="${escapeHtml(v.comprovante_caminho)}">Comprovante</button>` : ''}
         <button class="btn-sm red" data-apagar-venda="${v.id}">Apagar</button>
       </div>
     </div>
@@ -1967,15 +2146,22 @@ document.body.addEventListener('click', async (e)=>{
   if(ids){
     const [nome, total] = (e.target.dataset.pagarinfo || '').split('|');
     const profId = e.target.dataset.pagarprof;
-    confirmModal(
-      'Confirmar pagamento',
-      `Marcar ${brl(total)} como pago para ${escapeHtml(nome)}? Essa ação não pode ser desfeita pelo app.`,
-      async ()=>{
+    abrirModalPagamento(nome, total, async (arquivo)=>{
         const idList = ids.split(',');
-        const { error } = await sb.from('vendas')
-          .update({ pago:true, data_pagamento: new Date().toISOString() })
-          .in('id', idList);
-        if(error){ toast('Erro: '+error.message); return; }
+        let comprovante_caminho = null;
+        if(arquivo){
+          const ext = (arquivo.name.split('.').pop() || 'jpg').toLowerCase();
+          comprovante_caminho = `${profId}/${Date.now()}.${ext}`;
+          const up = await sb.storage.from('comprovantes').upload(comprovante_caminho, arquivo, { contentType: arquivo.type });
+          if(up.error){ toast('Erro ao enviar o comprovante: ' + up.error.message); return false; }
+        }
+        const payload = { pago:true, data_pagamento: new Date().toISOString() };
+        if(comprovante_caminho) payload.comprovante_caminho = comprovante_caminho;
+        const { error } = await sb.from('vendas').update(payload).in('id', idList);
+        if(error){
+          if(comprovante_caminho) sb.storage.from('comprovantes').remove([comprovante_caminho]);
+          toast('Erro: '+error.message); return false;
+        }
         toast('Pagamento marcado!');
         loadPagamentos(); loadAdminProfessores(); loadAdminComissoes(); loadAdminOverview();
         const prof = cacheProfessoresById[profId] || {};
@@ -1984,12 +2170,48 @@ document.body.addEventListener('click', async (e)=>{
           `${brl(total)} pago para ${nome}.`,
           prof.telefone,
           `Oi, ${(prof.nome || nome || '').split(' ')[0]}! Acabamos de pagar ${brl(total)} de comissão no seu Pix. 💸\n\n` +
-          `Obrigado pelas indicações! Bora pra próxima: ${location.origin}`
+          `${comprovante_caminho ? 'O comprovante está no app, na aba Comissões. ' : ''}Obrigado pelas indicações! Bora pra próxima: ${location.origin}`
         );
-      },
-      'Marcar como pago'
-    );
+        return true;
+    });
   }
+});
+
+function abrirModalPagamento(nome, total, onConfirm){
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="modal">
+      <h3>Confirmar pagamento</h3>
+      <p>Marcar ${brl(total)} como pago para ${escapeHtml(nome)}? Essa ação não pode ser desfeita pelo app.</p>
+      <div class="field">
+        <label>Comprovante do Pix (opcional · imagem ou PDF até 5 MB)</label>
+        <input type="file" id="modal-comprovante" accept="image/jpeg,image/png,image/webp,application/pdf">
+      </div>
+      <button class="btn-primary" id="modal-confirmar-pagamento">Marcar como pago</button>
+      <button class="btn-ghost" id="modal-cancelar-pagamento">Cancelar</button>
+    </div>`;
+  document.body.appendChild(backdrop);
+  $('#modal-cancelar-pagamento').addEventListener('click', ()=>backdrop.remove());
+  $('#modal-confirmar-pagamento').addEventListener('click', async (ev)=>{
+    const arquivo = $('#modal-comprovante').files[0] || null;
+    if(arquivo && arquivo.size > 5*1024*1024){ toast('O comprovante passa de 5 MB.'); return; }
+    ev.target.disabled = true; ev.target.textContent = 'Salvando…';
+    const ok = await onConfirm(arquivo);
+    if(ok) backdrop.remove();
+    else { ev.target.disabled = false; ev.target.textContent = 'Marcar como pago'; }
+  });
+}
+
+async function abrirComprovante(caminho){
+  const janela = window.open('', '_blank');
+  const { data, error } = await sb.storage.from('comprovantes').createSignedUrl(caminho, 300);
+  if(error || !data?.signedUrl){ if(janela) janela.close(); toast('Não foi possível abrir o comprovante.'); return; }
+  if(janela) janela.location = data.signedUrl; else window.location = data.signedUrl;
+}
+document.body.addEventListener('click', (e)=>{
+  const caminho = e.target.dataset.comprovante;
+  if(caminho) abrirComprovante(caminho);
 });
 
 $('#btn-exportar-csv').addEventListener('click', async ()=>{
@@ -2124,7 +2346,7 @@ function avisarProfessorModal(titulo, resumo, telefone, mensagem){
    LINK DE INDICAÇÃO
    ============================================================ */
 function meuLink(){
-  return state.professor?.codigo_indicacao ? `${location.origin}/#/i/${state.professor.codigo_indicacao}` : '';
+  return state.professor?.codigo_indicacao ? `${location.origin}/${state.professor.codigo_indicacao}` : '';
 }
 function textoConvite(){
   return `Fala, pessoal! 🥋✈️ Quem for viajar pra campeonato e quiser ajuda com passagem, hotel e documentação (inclusive autorização de menor), a MPH Trips cuida de tudo. Deixa seu contato aqui que eles te chamam: ${meuLink()}`;
@@ -2282,6 +2504,12 @@ document.body.addEventListener('click', async (e)=>{
   }
 });
 
+function materialVencido(m){
+  if(!m.valido_ate) return false;
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone:'America/Sao_Paulo' });
+  return m.valido_ate < hoje;
+}
+
 async function loadMateriaisAdmin(){
   const el = $('#lista-materiais-admin');
   const { data, error } = await sb.from('materiais').select('*').order('created_at', { ascending:false });
@@ -2292,7 +2520,8 @@ async function loadMateriaisAdmin(){
     <div class="material ${m.ativo?'':'oculto'}">
       ${m.imagem_url ? `<img src="${escapeHtml(m.imagem_url)}" alt="" loading="lazy" style="max-height:220px;">` : ''}
       <div class="corpo">
-        <h3>${escapeHtml(m.titulo)} ${m.ativo ? '' : '<span class="badge nao_fechado">oculto</span>'}</h3>
+        <h3>${escapeHtml(m.titulo)} ${m.ativo ? '' : '<span class="badge nao_fechado">oculto</span>'}${materialVencido(m) ? ' <span class="badge nao_fechado">vencido</span>' : ''}</h3>
+        ${m.valido_ate ? `<div class="prof" style="margin-bottom:8px;">Válido até ${new Date(m.valido_ate+'T12:00:00').toLocaleDateString('pt-BR')}</div>` : ''}
         ${m.texto ? `<div class="texto">${escapeHtml(m.texto)}</div>` : ''}
         <div class="acts">
           <button class="btn-sm outline" data-mat-ativo="${m.id}">${m.ativo ? 'Ocultar dos professores' : 'Mostrar aos professores'}</button>
@@ -2321,9 +2550,10 @@ $('#btn-salvar-material').addEventListener('click', async ()=>{
       if(up.error) throw up.error;
       imagem_url = sb.storage.from('materiais').getPublicUrl(imagem_caminho).data.publicUrl;
     }
-    const { error } = await sb.from('materiais').insert({ titulo, texto, imagem_url, imagem_caminho });
+    const valido_ate = $('#mat-validade').value || null;
+    const { error } = await sb.from('materiais').insert({ titulo, texto, imagem_url, imagem_caminho, valido_ate });
     if(error) throw error;
-    $('#mat-titulo').value = ''; $('#mat-texto').value = ''; $('#mat-imagem').value = '';
+    $('#mat-titulo').value = ''; $('#mat-texto').value = ''; $('#mat-imagem').value = ''; $('#mat-validade').value = '';
     toast('Material publicado!');
     loadMateriaisAdmin();
   }catch(err){
@@ -2363,6 +2593,12 @@ document.body.addEventListener('click', async (e)=>{
    #/leads, #/comissoes...). Assim o botão voltar do celular
    volta para a aba anterior em vez de recomeçar o app.
    ============================================================ */
+// link curto do professor: https://site/apelido (o vercel.json manda esse caminho para o index.html)
+function codigoDoCaminho(){
+  const m = location.pathname.match(/^\/([a-z0-9]{3,30})\/?$/i);
+  return m ? m[1].toLowerCase() : '';
+}
+
 function rotaAtual(){
   const h = location.hash || '';
   if(!h.startsWith('#/')) return '';   // vazio, '#' ou retorno do Supabase (#access_token=...)
@@ -2386,9 +2622,10 @@ function aplicarRota(){
   $$('.modal-backdrop').forEach(m=>m.remove());   // voltar com um modal aberto fecha o modal
   let rota = rotaAtual();
 
-  // link de indicação (#/i/CODIGO): vale para qualquer um, logado ou não
-  if(rota.startsWith('i/')){
-    mostrarPaginaIndicacao(rota.slice(2));
+  // link de indicação (/apelido ou #/i/apelido): vale para qualquer um, logado ou não
+  const codigoLink = codigoDoCaminho() || (rota.startsWith('i/') ? rota.slice(2) : '');
+  if(codigoLink){
+    mostrarPaginaIndicacao(codigoLink);
     if(rota !== rotaExibida) window.scrollTo(0, 0);
     rotaExibida = rota;
     return;
